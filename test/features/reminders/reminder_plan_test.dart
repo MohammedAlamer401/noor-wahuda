@@ -59,6 +59,27 @@ void main() {
     expect(plan.any((r) => r.title.contains('الشروق')), isFalse);
   });
 
+  test('before-prayer alerts come earlier, have their own ids, work alone', () {
+    final plan = planReminders(
+      now: now,
+      settings: const ReminderSettings(beforeMinutes: 10),
+      prayerDay: _day,
+      cityName: 'طرابلس',
+    );
+    expect(plan.length, 4 + 13 * 5);
+    expect(plan.first.title, 'اقترب وقت صلاة الظهر');
+    expect(plan.first.body, contains('10'));
+    final both = planReminders(
+      now: now,
+      settings: const ReminderSettings(prayers: true, beforeMinutes: 10),
+      prayerDay: _day,
+      cityName: 'طرابلس',
+    );
+    expect(both.length, 2 * plan.length);
+    expect(both.map((r) => r.id).toSet().length, both.length);
+    expect(const ReminderSettings(beforeMinutes: 10).anyEnabled, isTrue);
+  });
+
   test('settings survive a json round trip and ignore bad values', () {
     const s = ReminderSettings(
       wird: true,

@@ -218,6 +218,42 @@ class RemindersScreen extends ConsumerWidget {
             value: s.prayers,
             onChanged: (v) => toggle(v, (on) => s.copyWith(prayers: on)),
           ),
+          Card(
+            child: ListTile(
+              title: const Text('تنبيه قبل الصلاة'),
+              subtitle: Text(
+                s.beforeMinutes == 0
+                    ? 'بلا تنبيه مسبق'
+                    : 'قبل كل صلاة بـ ${digits(s.beforeMinutes)} دقيقة',
+              ),
+              trailing: const Icon(Icons.arrow_drop_down_rounded),
+              onTap: () async {
+                final choice = await showDialog<int>(
+                  context: context,
+                  builder: (ctx) => SimpleDialog(
+                    title: const Text('التنبيه قبل الصلاة'),
+                    children: [
+                      for (final m in const [0, 5, 10, 15, 20, 30])
+                        SimpleDialogOption(
+                          onPressed: () => Navigator.pop(ctx, m),
+                          child: Text(
+                            m == 0
+                                ? 'بلا تنبيه مسبق'
+                                : 'قبل ${digits(m)} دقيقة',
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+                if (choice == null) return;
+                if (choice > 0 && !granted) {
+                  final r = await ctrl.askPermission();
+                  if (r != PushPermission.granted) return;
+                }
+                await ctrl.update(s.copyWith(beforeMinutes: choice));
+              },
+            ),
+          ),
           if (granted) ...[
             const SizedBox(height: 4),
             OutlinedButton.icon(

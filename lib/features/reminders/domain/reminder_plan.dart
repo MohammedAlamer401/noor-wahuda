@@ -10,6 +10,7 @@ class ReminderSettings {
     this.evening = false,
     this.eveningMinutes = 17 * 60 + 30,
     this.prayers = false,
+    this.beforeMinutes = 0,
   });
 
   final bool wird;
@@ -22,7 +23,11 @@ class ReminderSettings {
   /// تنبيه عند دخول وقت كل صلاة (الفجر، الظهر، العصر، المغرب، العشاء).
   final bool prayers;
 
-  bool get anyEnabled => wird || morning || evening || prayers;
+  /// تنبيه قبل كل صلاة بهذا العدد من الدقائق (0 = بلا تنبيه مسبق).
+  final int beforeMinutes;
+
+  bool get anyEnabled =>
+      wird || morning || evening || prayers || beforeMinutes > 0;
 
   ReminderSettings copyWith({
     bool? wird,
@@ -32,6 +37,7 @@ class ReminderSettings {
     bool? evening,
     int? eveningMinutes,
     bool? prayers,
+    int? beforeMinutes,
   }) => ReminderSettings(
     wird: wird ?? this.wird,
     wirdMinutes: wirdMinutes ?? this.wirdMinutes,
@@ -40,6 +46,7 @@ class ReminderSettings {
     evening: evening ?? this.evening,
     eveningMinutes: eveningMinutes ?? this.eveningMinutes,
     prayers: prayers ?? this.prayers,
+    beforeMinutes: beforeMinutes ?? this.beforeMinutes,
   );
 
   Map<String, Object?> toJson() => {
@@ -50,6 +57,7 @@ class ReminderSettings {
     'evening': evening,
     'eveningMinutes': eveningMinutes,
     'prayers': prayers,
+    'beforeMinutes': beforeMinutes,
   };
 
   factory ReminderSettings.fromJson(Map<String, Object?> j) {
@@ -64,6 +72,12 @@ class ReminderSettings {
       evening: j['evening'] == true,
       eveningMinutes: minutes(j['eveningMinutes'], d.eveningMinutes),
       prayers: j['prayers'] == true,
+      beforeMinutes:
+          j['beforeMinutes'] is int &&
+              (j['beforeMinutes'] as int) >= 0 &&
+              (j['beforeMinutes'] as int) <= 60
+          ? j['beforeMinutes'] as int
+          : 0,
     );
   }
 }
@@ -141,17 +155,32 @@ List<PlannedReminder> planReminders({
         'اختم يومك بذكر الله.',
       );
     }
-    if (settings.prayers) {
+    if (settings.prayers || settings.beforeMinutes > 0) {
       final times = prayerDay(day).times;
       for (final e in _prayerSlots.entries) {
         final t = times[e.key];
-        if (t != null) {
+        if (t == null) continue;
+        if (settings.prayers) {
           add(
             e.value,
             t,
             'حان الآن وقت صلاة ${prayerName(e.key)}',
             'بحسب توقيت $cityName',
           );
+        }
+        if (settings.beforeMinutes > 0) {
+          // معرّف مستقل (يبدأ من مليار) كي لا يتصادم مع تنبيه دخول الوقت.
+          final before = t.subtract(Duration(minutes: settings.beforeMinutes));
+          if (before.isAfter(horizon)) {
+            out.add(
+              PlannedReminder(
+                1000000000 + key * 10 + e.value,
+                before,
+                'اقترب وقت صلاة ${prayerName(e.key)}',
+                'بعد ${settings.beforeMinutes} دقيقة بحسب توقيت $cityName',
+              ),
+            );
+          }
         }
       }
     }
