@@ -12,7 +12,7 @@ import sys
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'build/web')
 SKIP_PREFIXES = ('canvaskit/skwasm', 'canvaskit/wimp', 'canvaskit/experimental_webparagraph')
 SKIP_SUFFIXES = ('.symbols', '.map')
-SKIP_NAMES = {'sw.js', '.nojekyll', 'privacy.html', 'sw.template.js'}
+SKIP_NAMES = {'flutter_service_worker.js', 'sw.js', '.nojekyll', 'privacy.html', 'sw.template.js'}
 
 files = []
 for p in sorted(root.rglob('*')):
