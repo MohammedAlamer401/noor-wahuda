@@ -51,6 +51,13 @@ class QuranRepository {
 
   bool hasSurah(int number) => _surahs.containsKey(number);
 
+  /// نص آية واحدة، أو null إن لم يكن موجودًا.
+  String? text(int surah, int ayah) {
+    final list = _surahs[surah];
+    if (list == null || ayah < 1 || ayah > list.length) return null;
+    return list[ayah - 1];
+  }
+
   List<Ayah> ayahs(int surah) {
     final list = _surahs[surah];
     if (list == null) return const [];

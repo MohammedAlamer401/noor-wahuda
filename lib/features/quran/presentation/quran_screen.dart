@@ -10,10 +10,14 @@ import '../../../core/text/arabic_normalizer.dart';
 import '../../../core/widgets/app_svg_icon.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/screen_header.dart';
+import '../application/reader_prefs.dart';
+import '../../tafsir/data/tafsir_repository.dart';
 import '../data/quran_repository.dart';
 import '../domain/surah_meta.dart';
 
 enum _Mode { surahs, juz }
+
+enum _Scope { ayahs, tafsir }
 
 class QuranScreen extends ConsumerStatefulWidget {
   const QuranScreen({super.key});
@@ -25,6 +29,7 @@ class QuranScreen extends ConsumerStatefulWidget {
 class _QuranScreenState extends ConsumerState<QuranScreen> {
   final _search = TextEditingController();
   _Mode _mode = _Mode.surahs;
+  _Scope _scope = _Scope.ayahs;
   String _query = '';
 
   @override
@@ -48,9 +53,12 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
               )
               .toList()
         : const <SurahMeta>[];
-    final ayahHits = searching
+    final ayahHits = searching && _scope == _Scope.ayahs
         ? repo.search(_query).take(50).toList()
         : const <Ayah>[];
+    final tafsirBook = searching && _scope == _Scope.tafsir
+        ? ref.watch(tafsirBookProvider(ref.watch(tafsirChoiceProvider)))
+        : null;
 
     return Column(
       children: [
@@ -84,6 +92,18 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                 ],
                 onChanged: (v) => setState(() => _query = v),
               ),
+              if (searching) ...[
+                const SizedBox(height: 12),
+                SegmentedButton<_Scope>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: _Scope.ayahs, label: Text('في الآيات')),
+                    ButtonSegment(value: _Scope.tafsir, label: Text('في التفسير')),
+                  ],
+                  selected: {_scope},
+                  onSelectionChanged: (s) => setState(() => _scope = s.first),
+                ),
+              ],
               if (!searching) ...[
                 const SizedBox(height: 12),
                 SegmentedButton<_Mode>(
@@ -101,7 +121,9 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
         ),
         Expanded(
           child: searching
-              ? _SearchResults(surahHits: surahHits, ayahHits: ayahHits)
+              ? _scope == _Scope.tafsir
+                    ? _TafsirResults(book: tafsirBook!, query: _query)
+                    : _SearchResults(surahHits: surahHits, ayahHits: ayahHits)
               : _mode == _Mode.surahs
               ? const _SurahList()
               : const _JuzList(),
@@ -191,7 +213,7 @@ class _SearchResults extends StatelessWidget {
         icon: AppSvgIcons.search,
         title: 'لا توجد نتائج',
         message:
-            'البحث في نص الآيات يشمل النصوص المضافة في التطبيق فقط حاليًا.',
+            'جرّب كلمة أخرى، أو ابحث في التفسير.',
       );
     }
     final p = context.palette;
@@ -228,6 +250,42 @@ class _SearchResults extends StatelessWidget {
           ],
         ],
       ],
+    );
+  }
+}
+
+class _TafsirResults extends StatelessWidget {
+  const _TafsirResults({required this.book, required this.query});
+
+  final AsyncValue<TafsirBook> book;
+  final String query;
+
+  @override
+  Widget build(BuildContext context) {
+    return book.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (_, _) => const EmptyState(icon: AppSvgIcons.info, title: 'تعذّر تحميل التفسير'),
+      data: (b) {
+        final hits = b.search(query);
+        if (hits.isEmpty) {
+          return const EmptyState(icon: AppSvgIcons.search, title: 'لا توجد نتائج في التفسير');
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          itemCount: hits.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 8),
+          itemBuilder: (_, i) {
+            final h = hits[i];
+            return Card(
+              child: ListTile(
+                onTap: () => context.push(AppRoutes.reader(h.surah, ayah: h.ayah)),
+                title: Text(h.text, maxLines: 4, overflow: TextOverflow.ellipsis),
+                subtitle: Text('سورة ${surahByNumber(h.surah).name} • الآية ${digits(h.ayah)}'),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

@@ -93,4 +93,35 @@ void main() {
       Brightness.dark,
     );
   });
+
+  testWidgets('ayah actions offer tafsir, audio, share and the go-to sheet works', (t) async {
+    await t.pumpWidget(await TestApp.build());
+    await TestApp.toHome(t);
+    await t.tap(find.text('القرآن').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('سورة الفاتحة').first);
+    await t.pumpAndSettle();
+
+    final para = find.textContaining('الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ');
+    await t.tapAt(t.getTopRight(para) + const Offset(-30, 30));
+    await t.pumpAndSettle();
+    for (final label in ['استماع من هذه الآية', 'عرض التفسير', 'مشاركة كبطاقة', 'نسخ الآية']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(find.text('قريبًا'), findsNothing);
+    await t.tap(find.text('عرض التفسير'));
+    await t.pump();
+    // تحميل ملف التفسير I/O حقيقي خارج الساعة الوهمية.
+    await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+    await t.pumpAndSettle();
+    expect(find.textContaining('التفسير الميسر'), findsWidgets);
+    await t.tapAt(const Offset(10, 10)); // يغلق القائمة
+    await t.pumpAndSettle();
+
+    await t.tap(find.byTooltip('انتقال إلى سورة أو جزء أو صفحة'));
+    await t.pumpAndSettle();
+    for (final tab in ['سورة', 'جزء', 'صفحة', 'آية']) {
+      expect(find.text(tab), findsWidgets);
+    }
+  });
 }

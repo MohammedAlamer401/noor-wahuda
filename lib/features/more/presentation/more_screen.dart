@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/app.dart';
 import '../../../app/router.dart';
@@ -37,6 +36,20 @@ class MoreScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         item(
+          AppSvgIcons.bell,
+          'مواقيت الصلاة',
+          'أوقات الصلاة واتجاه القبلة بدون إنترنت',
+          AppRoutes.prayer,
+        ),
+        const SizedBox(height: 8),
+        item(
+          AppSvgIcons.check,
+          'الحفظ والمراجعة',
+          'تابع محفوظك وموعد مراجعة كل سورة',
+          AppRoutes.hifz,
+        ),
+        const SizedBox(height: 8),
+        item(
           AppSvgIcons.bookmark,
           'العلامات المرجعية',
           'الآيات التي حفظتها للرجوع إليها',
@@ -50,19 +63,11 @@ class MoreScreen extends StatelessWidget {
           AppRoutes.settings,
         ),
         const SizedBox(height: 8),
-        Card(
-          child: ListTile(
-            onTap: () => launchUrl(
-              Uri.parse('https://tanzil.net'),
-              mode: LaunchMode.externalApplication,
-            ),
-            leading: const AppSvgIcon(AppSvgIcons.info, size: 30),
-            title: const Text('مصدر نص القرآن'),
-            subtitle: const Text(
-              'مشروع تنزيل (tanzil.net) — الرسم العثماني، رخصة CC BY 3.0. خط المصحف: Amiri Quran (OFL).',
-            ),
-            trailing: const Icon(Icons.open_in_new_rounded, size: 20),
-          ),
+        item(
+          AppSvgIcons.info,
+          'عن التطبيق',
+          'المصادر والتراخيص والخصوصية',
+          AppRoutes.about,
         ),
         const SizedBox(height: 28),
         Center(

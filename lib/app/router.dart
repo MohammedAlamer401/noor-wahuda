@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/about/presentation/about_screen.dart';
+import '../features/adhkar/presentation/adhkar_category_screen.dart';
+import '../features/hifz/presentation/hifz_screen.dart';
+import '../features/prayer/presentation/prayer_screen.dart';
 import '../features/adhkar/presentation/adhkar_screen.dart';
 import '../features/audio/presentation/audio_screen.dart';
 import '../features/bookmarks/presentation/bookmarks_screen.dart';
@@ -27,6 +31,11 @@ abstract final class AppRoutes {
   static const bookmarks = '/more/bookmarks';
   static const khatma = '/more/khatma';
   static const settings = '/more/settings';
+  static const hifz = '/more/hifz';
+  static const prayer = '/more/prayer';
+  static const about = '/more/about';
+
+  static String adhkarCategory(int id) => '/adhkar/category/$id';
 
   static String reader(int surah, {int ayah = 1}) =>
       '/quran/surah/$surah?ayah=$ayah';
@@ -93,6 +102,15 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.adhkar,
                 builder: (_, _) => const AdhkarScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'category/:id',
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, state) => AdhkarCategoryScreen(
+                      categoryId: int.parse(state.pathParameters['id']!),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -104,7 +122,10 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   fullScreen('bookmarks', BookmarksScreen.new),
                   fullScreen('khatma', KhatmaScreen.new),
+                  fullScreen('hifz', HifzScreen.new),
+                  fullScreen('prayer', PrayerScreen.new),
                   fullScreen('settings', SettingsScreen.new),
+                  fullScreen('about', AboutScreen.new),
                 ],
               ),
             ],

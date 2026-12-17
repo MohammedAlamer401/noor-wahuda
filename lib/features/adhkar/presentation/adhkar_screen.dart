@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../../app/theme/app_colors.dart';
-import '../../../app/theme/app_text_styles.dart';
+import '../../../app/router.dart';
 import '../../../core/formatting/digits.dart';
+import '../../../core/widgets/app_svg_icon.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/screen_header.dart';
 import '../application/dhikr_counts_controller.dart';
-import '../data/adhkar_data.dart';
+import '../data/adhkar_repository.dart';
 
+/// فهرس فئات الأذكار (حصن المسلم) مع بحث.
 class AdhkarScreen extends ConsumerStatefulWidget {
   const AdhkarScreen({super.key});
 
@@ -17,127 +19,66 @@ class AdhkarScreen extends ConsumerStatefulWidget {
 }
 
 class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
-  String _category = kAdhkarCategories.first;
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
+    final repo = ref.watch(adhkarRepositoryProvider);
     final counts = ref.watch(dhikrCountsProvider);
-    final items = kAdhkar.where((d) => d.category == _category).toList();
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+    return Column(
       children: [
-        const ScreenHeader(
-          title: 'الأذكار',
-          subtitle: 'تُصفَّر العدادات تلقائيًا كل يوم',
-        ),
-        const SizedBox(height: 12),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final c in kAdhkarCategories) ...[
-                ChoiceChip(
-                  label: Text(c),
-                  selected: c == _category,
-                  onSelected: (_) => setState(() => _category = c),
+              const ScreenHeader(title: 'الأذكار', subtitle: 'من «حصن المسلم» • تُصفَّر العدادات تلقائيًا كل يوم'),
+              const SizedBox(height: 12),
+              SearchBar(
+                hintText: 'ابحث في الأذكار',
+                leading: const Padding(
+                  padding: EdgeInsetsDirectional.only(start: 4),
+                  child: AppSvgIcon(AppSvgIcons.search, size: 22),
                 ),
-                const SizedBox(width: 8),
-              ],
+                onChanged: (v) => setState(() => _query = v),
+              ),
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        for (final d in items) ...[
-          _DhikrCard(dhikr: d, count: counts[d.id] ?? 0),
-          const SizedBox(height: 10),
-        ],
-        const SizedBox(height: 4),
-        Text(
-          'مجموعة أولية من الأذكار؛ تُراجَع وتُوثَّق مصادرها قبل الإصدار.',
-          style: context.text.caption,
+        Expanded(
+          child: repo.when(
+            loading: () => const Center(child: CircularProgressIndicator()),
+            error: (_, _) => const EmptyState(icon: AppSvgIcons.info, title: 'تعذّر تحميل الأذكار'),
+            data: (r) {
+              final cats = r.search(_query);
+              if (cats.isEmpty) return const EmptyState(icon: AppSvgIcons.search, title: 'لا توجد نتائج');
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                itemCount: cats.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (_, i) {
+                  final c = cats[i];
+                  final done = c.items.where((d) => (counts[c.counterKey(d)] ?? 0) >= d.count).length;
+                  return Card(
+                    child: ListTile(
+                      onTap: () => context.push(AppRoutes.adhkarCategory(c.id)),
+                      leading: NumberBadge(digits(i + 1), gold: done == c.items.length),
+                      title: Text(c.name),
+                      subtitle: Text(
+                        done == 0
+                            ? '${digits(c.items.length)} ${c.items.length == 1 ? 'ذكر' : 'أذكار'}'
+                            : 'أنجزت ${digits(done)} من ${digits(c.items.length)}',
+                      ),
+                      trailing: const Icon(Icons.chevron_left_rounded),
+                    ),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ],
-    );
-  }
-}
-
-class _DhikrCard extends ConsumerWidget {
-  const _DhikrCard({required this.dhikr, required this.count});
-
-  final Dhikr dhikr;
-  final int count;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final p = context.palette;
-    final done = count >= dhikr.target;
-    return Card(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: done ? p.success : p.border),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          HapticFeedback.selectionClick();
-          ref.read(dhikrCountsProvider.notifier).increment(dhikr.id);
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Text(
-                dhikr.text,
-                textAlign: TextAlign.center,
-                style: context.text.quran(22).copyWith(height: 1.9),
-              ),
-              const SizedBox(height: 12),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(
-                  value: (count / dhikr.target).clamp(0.0, 1.0),
-                  minHeight: 6,
-                  color: done ? p.success : p.accent,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Text(
-                    '${digits(count)} / ${digits(dhikr.target)}',
-                    style: AppTextStyles.tabular(
-                      AppTextStyles.style(
-                        14,
-                        FontWeight.w700,
-                        color: p.textPrimary,
-                      ),
-                    ),
-                  ),
-                  if (done) ...[
-                    const SizedBox(width: 6),
-                    Icon(
-                      Icons.check_circle_rounded,
-                      size: 18,
-                      color: p.success,
-                    ),
-                  ],
-                  const Spacer(),
-                  TextButton.icon(
-                    onPressed: count == 0
-                        ? null
-                        : () => ref
-                              .read(dhikrCountsProvider.notifier)
-                              .reset(dhikr.id),
-                    icon: const Icon(Icons.refresh_rounded, size: 18),
-                    label: const Text('تصفير'),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
