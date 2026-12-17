@@ -6,6 +6,7 @@ import '../../../app/router.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/widgets/app_svg_icon.dart';
+import '../../../core/widgets/theme_color_sync.dart';
 
 /// شاشة الإقلاع المبنية من التصميم المعتمد. لا توجد خطوة تسجيل دخول:
 /// عند اكتمال التحميل ينتقل المستخدم مباشرة إلى الرئيسية، وللمستخدم أن يتخطاها بلمسة.
@@ -53,108 +54,113 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     const onNight = Colors.white;
-    return Scaffold(
-      backgroundColor: BrandColors.night,
-      body: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _go,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset('assets/images/splash-bg.jpg', fit: BoxFit.cover),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    BrandColors.night.withValues(alpha: .25),
-                    Colors.transparent,
-                    Colors.transparent,
-                    BrandColors.night.withValues(alpha: .6),
-                  ],
-                  stops: const [0, .25, .7, 1],
+    return ThemeColorSync(
+      color: BrandColors.night,
+      child: Scaffold(
+        backgroundColor: BrandColors.night,
+        body: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _go,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset('assets/images/splash-bg.jpg', fit: BoxFit.cover),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      BrandColors.night.withValues(alpha: .25),
+                      Colors.transparent,
+                      Colors.transparent,
+                      BrandColors.night.withValues(alpha: .6),
+                    ],
+                    stops: const [0, .25, .7, 1],
+                  ),
                 ),
               ),
-            ),
-            SafeArea(
-              child: Column(
-                children: [
-                  const Spacer(flex: 22),
-                  const AppLogo(size: 118),
-                  const SizedBox(height: 14),
-                  Text(
-                    kAppName,
-                    style:
-                        AppTextStyles.style(
-                          44,
-                          FontWeight.w800,
-                          color: onNight,
-                          height: 1.3,
-                        ).copyWith(
-                          shadows: const [
-                            Shadow(blurRadius: 18, color: Colors.black54),
-                          ],
-                        ),
-                  ),
-                  Text(
-                    'القرآن الكريم',
-                    style: AppTextStyles.style(
-                      20,
-                      FontWeight.w600,
-                      color: BrandColors.goldSoft,
+              SafeArea(
+                child: Column(
+                  children: [
+                    const Spacer(flex: 22),
+                    const AppLogo(size: 118),
+                    const SizedBox(height: 14),
+                    Text(
+                      kAppName,
+                      style:
+                          AppTextStyles.style(
+                            44,
+                            FontWeight.w800,
+                            color: onNight,
+                            height: 1.3,
+                          ).copyWith(
+                            shadows: const [
+                              Shadow(blurRadius: 18, color: Colors.black54),
+                            ],
+                          ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'نورٌ لقلبك .. وهدىً في حياتك',
-                    style: AppTextStyles.style(
-                      16,
-                      FontWeight.w500,
-                      color: onNight.withValues(alpha: .92),
+                    Text(
+                      'القرآن الكريم',
+                      style: AppTextStyles.style(
+                        20,
+                        FontWeight.w600,
+                        color: BrandColors.goldSoft,
+                      ),
                     ),
-                  ),
-                  const Spacer(flex: 60),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 52),
-                    child: AnimatedBuilder(
-                      animation: _progress,
-                      builder: (_, _) {
-                        final v = Curves.easeOut.transform(_progress.value);
-                        return Column(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(99),
-                              child: LinearProgressIndicator(
-                                value: v,
-                                minHeight: 6,
-                                backgroundColor: onNight.withValues(alpha: .18),
-                                valueColor: const AlwaysStoppedAnimation(
-                                  Color(0xFF4FD8A8),
+                    const SizedBox(height: 10),
+                    Text(
+                      'نورٌ لقلبك .. وهدىً في حياتك',
+                      style: AppTextStyles.style(
+                        16,
+                        FontWeight.w500,
+                        color: onNight.withValues(alpha: .92),
+                      ),
+                    ),
+                    const Spacer(flex: 60),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 52),
+                      child: AnimatedBuilder(
+                        animation: _progress,
+                        builder: (_, _) {
+                          final v = Curves.easeOut.transform(_progress.value);
+                          return Column(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(99),
+                                child: LinearProgressIndicator(
+                                  value: v,
+                                  minHeight: 6,
+                                  backgroundColor: onNight.withValues(
+                                    alpha: .18,
+                                  ),
+                                  valueColor: const AlwaysStoppedAnimation(
+                                    Color(0xFF4FD8A8),
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              '${(v * 100).round()}%',
-                              style: AppTextStyles.tabular(
-                                AppTextStyles.style(
-                                  14,
-                                  FontWeight.w500,
-                                  color: onNight.withValues(alpha: .8),
+                              const SizedBox(height: 10),
+                              Text(
+                                '${(v * 100).round()}%',
+                                style: AppTextStyles.tabular(
+                                  AppTextStyles.style(
+                                    14,
+                                    FontWeight.w500,
+                                    color: onNight.withValues(alpha: .8),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        );
-                      },
+                            ],
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 40),
-                ],
+                    const SizedBox(height: 40),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -12,7 +12,7 @@ import '../../settings/data/settings_repository.dart';
 import '../application/playback_controller.dart';
 import '../data/reciters.dart';
 
-/// الاستماع: اختيار القارئ وتشغيل أي سورة (بثّ من EveryAyah ويحتاج إنترنت).
+/// الاستماع: اختيار القارئ وتشغيل أي سورة (بثّ مباشر ويحتاج إنترنت).
 class AudioScreen extends ConsumerStatefulWidget {
   const AudioScreen({super.key});
 
@@ -49,7 +49,7 @@ class _AudioScreenState extends ConsumerState<AudioScreen> {
             children: [
               const ScreenHeader(
                 title: 'التلاوة الصوتية',
-                subtitle: 'بثّ مباشر من EveryAyah — يحتاج اتصالًا بالإنترنت',
+                subtitle: 'السورة كاملة متصلة — يحتاج اتصالًا بالإنترنت',
               ),
               const SizedBox(height: 12),
               Card(

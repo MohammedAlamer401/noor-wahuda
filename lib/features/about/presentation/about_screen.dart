@@ -23,7 +23,7 @@ const _sources = [
   _Source('نص القرآن الكريم', 'مشروع تنزيل — الرسم العثماني v1.1، رخصة CC BY 3.0 (النص دون تغيير).', 'https://tanzil.net'),
   _Source('التفسير الميسر وتفسير الجلالين', 'النصوص من مشروع تنزيل، للاستخدام غير التجاري.', 'https://tanzil.net/trans/'),
   _Source('الأذكار', 'حصن المسلم — سعيد بن علي بن وهف القحطاني (النص عبر مستودع rn0x/Adhkar-json).', 'https://github.com/rn0x/Adhkar-json'),
-  _Source('التلاوة الصوتية', 'EveryAyah — بثّ مباشر لتلاوات القرّاء، ويحتاج إنترنت.', 'https://everyayah.com'),
+  _Source('التلاوة الصوتية', 'ملفات السور الكاملة من quranicaudio.com (بثّ مباشر ويحتاج إنترنت)، وتوقيت الآيات من Quran.com.', 'https://quranicaudio.com'),
   _Source('الخطوط', 'Amiri Quran وCairo — رخصة SIL OFL 1.1.', 'https://openfontlicense.org'),
 ];
 

@@ -4,9 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
-import '../../quran/domain/surah_meta.dart';
 import '../../settings/data/settings_repository.dart';
+import '../data/media_session.dart';
 import '../data/reciters.dart';
+import '../../quran/domain/surah_meta.dart';
 
 @immutable
 class PlaybackState {
@@ -50,11 +51,12 @@ class PlaybackState {
 
 const _offlineMessage = 'تعذّر التشغيل — تحقق من اتصالك بالإنترنت وحاول مرة أخرى';
 
-/// يشغّل تلاوة السورة آيةً آيةً من [Reciter.ayahUrl]، من آية معيّنة إلى نهاية السورة.
+/// يشغّل السورة كاملةً من ملف واحد متصل (بلا فواصل بين الآيات)، ويحسب الآية الجارية من موضع التشغيل
+/// بتوقيت مضمَّن في التطبيق. ملف واحد يعني أيضًا أن التشغيل يستمر في الخلفية وعلى شاشة القفل.
 class PlaybackController extends Notifier<PlaybackState> {
   AudioPlayer? _player;
   final List<StreamSubscription<Object?>> _subs = [];
-  int _from = 1;
+  SurahAudio? _audio;
 
   /// رقم آخر طلب تشغيل؛ تُهمَل أخطاء الطلبات القديمة التي قاطعها طلب أحدث.
   int _gen = 0;
@@ -66,13 +68,15 @@ class PlaybackController extends Notifier<PlaybackState> {
         s.cancel();
       }
       _player?.dispose();
+      MediaSessionBridge.clear();
     });
-    // تغيير القارئ أثناء التشغيل يعيد التشغيل من الآية الجارية.
+    // تجهيز توقيت القارئ مسبقًا ليبدأ التشغيل فور اللمسة (iOS يشترط ذلك).
     ref.listen(settingsProvider.select((s) => s.reciterId), (prev, next) {
+      ref.read(reciterTimingsProvider(next));
       if (prev != null && prev != next && state.active) {
         play(state.surah, from: state.ayah);
       }
-    });
+    }, fireImmediately: true);
     return const PlaybackState();
   }
 
@@ -82,8 +86,14 @@ class PlaybackController extends Notifier<PlaybackState> {
     final player = _player = AudioPlayer();
     _subs
       ..add(
-        player.currentIndexStream.listen((i) {
-          if (i != null && state.active) state = state.copyWith(ayah: _from + i);
+        player.positionStream.listen((pos) {
+          final audio = _audio;
+          if (audio == null || !state.active) return;
+          final a = audio.ayahAt(pos.inMilliseconds);
+          if (a != state.ayah) {
+            state = state.copyWith(ayah: a);
+            _publishMeta();
+          }
         }),
       )
       ..add(
@@ -97,6 +107,7 @@ class PlaybackController extends Notifier<PlaybackState> {
             loading: busy,
             clearError: s.processingState == ProcessingState.ready,
           );
+          MediaSessionBridge.setPlaying(state.playing);
         }),
       )
       ..add(
@@ -105,7 +116,21 @@ class PlaybackController extends Notifier<PlaybackState> {
           onError: (Object e, StackTrace st) => _fail(e, st),
         ),
       );
+    MediaSessionBridge.setHandlers(
+      onPlay: () => toggle(),
+      onPause: () => toggle(),
+      onNext: next,
+      onPrevious: previous,
+    );
     return player;
+  }
+
+  void _publishMeta() {
+    final reciter = reciterById(ref.read(settingsProvider).reciterId);
+    MediaSessionBridge.setMetadata(
+      title: 'سورة ${surahByNumber(state.surah).name} — الآية ${state.ayah}',
+      artist: reciter.name,
+    );
   }
 
   void _fail(Object e, StackTrace st) {
@@ -113,29 +138,33 @@ class PlaybackController extends Notifier<PlaybackState> {
     state = state.copyWith(playing: false, loading: false, error: _offlineMessage);
   }
 
-  Future<void> _start(AudioPlayer player, int gen) async {
-    try {
-      await player.play();
-    } catch (e, st) {
-      if (gen == _gen) _fail(e, st);
-    }
-  }
-
-  /// يشغّل [surah] من الآية [from] إلى آخر السورة.
+  /// يشغّل [surah] متصلةً، ابتداءً من الآية [from].
   Future<void> play(int surah, {int from = 1}) async {
-    final count = surahByNumber(surah).ayahCount;
-    from = from.clamp(1, count);
-    final reciter = reciterById(ref.read(settingsProvider).reciterId);
+    final reciterId = ref.read(settingsProvider).reciterId;
     final gen = ++_gen;
-    _from = from;
     state = PlaybackState(active: true, surah: surah, ayah: from, loading: true);
     try {
-      final player = _ensure();
-      await player.setAudioSources([
-        for (var a = from; a <= count; a++) AudioSource.uri(Uri.parse(reciter.ayahUrl(surah, a))),
-      ], preload: false);
+      final timings = await ref.read(reciterTimingsProvider(reciterId).future);
       if (gen != _gen) return;
-      unawaited(_start(player, gen));
+      final audio = _audio = timings.surah(surah);
+      final ayah = from.clamp(1, audio.ayahCount);
+      state = state.copyWith(ayah: ayah);
+      _publishMeta();
+      final player = _ensure();
+      // نوقف السابق صراحةً قبل تحميل غيره، وإلا بقي الملف القديم يُشغَّل في المتصفح.
+      await player.stop();
+      if (gen != _gen) return;
+      await player.setAudioSource(
+        AudioSource.uri(Uri.parse(audio.url)),
+        initialPosition: audio.startOf(ayah),
+        preload: false,
+      );
+      if (gen != _gen) return;
+      unawaited(
+        player.play().catchError((Object e, StackTrace st) {
+          if (gen == _gen) _fail(e, st);
+        }),
+      );
     } catch (e, st) {
       if (gen == _gen) _fail(e, st);
     }
@@ -153,12 +182,32 @@ class PlaybackController extends Notifier<PlaybackState> {
     }
   }
 
-  Future<void> next() async => _player?.seekToNext();
+  /// الآية التالية (أو السابقة) داخل نفس الملف: قفزة في الموضع لا تحميل جديد.
+  Future<void> next() async => _seekAyah(state.ayah + 1);
 
-  Future<void> previous() async => _player?.seekToPrevious();
+  Future<void> previous() async {
+    final audio = _audio;
+    final player = _player;
+    if (audio == null || player == null) return;
+    // إن مضت ثوانٍ على الآية الحالية فالسابق يعيدها من أولها، وإلا فالآية التي قبلها.
+    final into = player.position - audio.startOf(state.ayah);
+    await _seekAyah(into.inSeconds >= 3 ? state.ayah : state.ayah - 1);
+  }
+
+  Future<void> _seekAyah(int ayah) async {
+    final audio = _audio;
+    final player = _player;
+    if (audio == null || player == null || !state.active) return;
+    final target = ayah.clamp(1, audio.ayahCount);
+    state = state.copyWith(ayah: target);
+    _publishMeta();
+    await player.seek(audio.startOf(target));
+  }
 
   Future<void> stop() async {
+    _gen++;
     await _player?.stop();
+    MediaSessionBridge.clear();
     state = const PlaybackState();
   }
 }

@@ -18,12 +18,16 @@
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="نور وهدى — القرآن الكريم يعمل بدون إنترنت وبدون تسجيل دخول">
+  <!-- لون شريط الحالة؛ يغيّره التطبيق وقت التشغيل ليطابق الشاشة (الإقلاع ليلي) -->
+  <meta name="theme-color" content="#0A1A2A">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="noor_wahuda">
+  <meta name="apple-mobile-web-app-title" content="نور وهدى">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
   <!-- Favicon -->
@@ -31,6 +35,10 @@
 
   <title>نور وهدى — القرآن الكريم</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    /* لا وميض أبيض قبل ظهور الإقلاع */
+    html, body { margin: 0; height: 100%; background: #0A1A2A; }
+  </style>
 </head>
 <body>
   <!--
@@ -41,6 +49,7 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <script src="push.js"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

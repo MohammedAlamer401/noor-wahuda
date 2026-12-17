@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/app_svg_icon.dart';
+import '../../core/widgets/theme_color_sync.dart';
 import '../audio/presentation/mini_player.dart';
 
 /// الصدفة الرئيسية مع شريط التنقل السفلي (وثيقة الدراسة §19):
@@ -43,21 +44,23 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(bottom: false, child: navigationShell),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const MiniPlayer(),
-          NavigationBar(
-            selectedIndex: navigationShell.currentIndex,
-            destinations: destinations,
-            onDestinationSelected: (index) => navigationShell.goBranch(
-              index,
-              initialLocation: index == navigationShell.currentIndex,
+    return ThemeColorSync(
+      child: Scaffold(
+        body: SafeArea(bottom: false, child: navigationShell),
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const MiniPlayer(),
+            NavigationBar(
+              selectedIndex: navigationShell.currentIndex,
+              destinations: destinations,
+              onDestinationSelected: (index) => navigationShell.goBranch(
+                index,
+                initialLocation: index == navigationShell.currentIndex,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
