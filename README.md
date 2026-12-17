@@ -36,7 +36,7 @@ flutter test
 
 ## التوزيع (على طريقة «مواعيدي»)
 
-**للتجربة الآن:** نسخة ويب (PWA) تُثبَّت على الشاشة الرئيسية، تُنشر تلقائيًا على GitHub Pages مع كل push على `main` (`.github/workflows/pages.yml`): https://mohammedalamer401.github.io/noor-wahuda/ — لا حاجة لخادم لأن التطبيق بلا إشعارات.
+**للتجربة الآن:** نسخة ويب (PWA) تُثبَّت على الشاشة الرئيسية، منشورة على GitHub Pages: https://mohammedalamer401.github.io/noor-wahuda/ — لا حاجة لخادم لأن التطبيق بلا إشعارات. التحديث: `flutter build web --release --no-web-resources-cdn --base-href "/noor-wahuda/"` ثم `bash tool/deploy_pages.sh`. للنشر التلقائي مع كل push انقل `docs/ci/pages.yml` إلى `.github/workflows/` (يلزم أولًا `gh auth refresh -s workflow` لمنح التوكن صلاحية workflow).
 
 **`codemagic.yaml`:**
 
