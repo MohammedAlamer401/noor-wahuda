@@ -19,12 +19,16 @@ class MiniPlayer extends ConsumerWidget {
     if (!s.active) return const SizedBox.shrink();
     final p = context.palette;
     final ctrl = ref.read(playbackProvider.notifier);
-    final reciter = reciterById(ref.watch(settingsProvider.select((x) => x.reciterId)));
+    final reciter = reciterById(
+      ref.watch(settingsProvider.select((x) => x.reciterId)),
+    );
 
     return Material(
       color: p.primarySoft,
       child: Container(
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: p.border))),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: p.border)),
+        ),
         padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 4, 6),
         child: Row(
           children: [
@@ -37,13 +41,19 @@ class MiniPlayer extends ConsumerWidget {
                     'سورة ${surahByNumber(s.surah).name} — الآية ${digits(s.ayah)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.style(14, FontWeight.w700, color: p.primaryDark),
+                    style: AppTextStyles.style(
+                      14,
+                      FontWeight.w700,
+                      color: p.primaryDark,
+                    ),
                   ),
                   Text(
                     s.error ?? reciter.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: context.text.caption.copyWith(color: s.error == null ? null : p.error),
+                    style: context.text.caption.copyWith(
+                      color: s.error == null ? null : p.error,
+                    ),
                   ),
                 ],
               ),
@@ -64,7 +74,11 @@ class MiniPlayer extends ConsumerWidget {
                   : IconButton.filled(
                       tooltip: s.playing ? 'إيقاف مؤقت' : 'تشغيل',
                       onPressed: ctrl.toggle,
-                      icon: Icon(s.playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                      icon: Icon(
+                        s.playing
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                      ),
                     ),
             ),
             IconButton(

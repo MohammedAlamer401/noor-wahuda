@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../features/reminders/application/reminder_controller.dart';
 import '../features/settings/data/settings_repository.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
@@ -14,6 +15,8 @@ class NoorWahudaApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(settingsProvider.select((s) => s.themeMode));
+    // يبدأ مزامنة التذكيرات مع الخادم عند كل فتح للتطبيق.
+    ref.read(reminderControllerProvider);
     return MaterialApp.router(
       title: kAppName,
       debugShowCheckedModeBanner: false,

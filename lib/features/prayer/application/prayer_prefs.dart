@@ -24,7 +24,10 @@ class PrayerPrefsController extends Notifier<PrayerPrefs> {
     final m = prefs.getString(_kMethod);
     return PrayerPrefs(
       city.id,
-      CalculationMethod.values.firstWhere((e) => e.name == m, orElse: () => city.method),
+      CalculationMethod.values.firstWhere(
+        (e) => e.name == m,
+        orElse: () => city.method,
+      ),
     );
   }
 
@@ -42,4 +45,7 @@ class PrayerPrefsController extends Notifier<PrayerPrefs> {
   }
 }
 
-final prayerPrefsProvider = NotifierProvider<PrayerPrefsController, PrayerPrefs>(PrayerPrefsController.new);
+final prayerPrefsProvider =
+    NotifierProvider<PrayerPrefsController, PrayerPrefs>(
+      PrayerPrefsController.new,
+    );

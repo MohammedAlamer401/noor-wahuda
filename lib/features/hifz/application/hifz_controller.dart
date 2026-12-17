@@ -18,7 +18,10 @@ class HifzController extends Notifier<Map<int, HifzEntry>> {
     if (raw == null) return {};
     try {
       return (jsonDecode(raw) as Map<String, dynamic>).map(
-        (k, v) => MapEntry(int.parse(k), HifzEntry.fromJson(v as Map<String, dynamic>)),
+        (k, v) => MapEntry(
+          int.parse(k),
+          HifzEntry.fromJson(v as Map<String, dynamic>),
+        ),
       );
     } catch (_) {
       return {};
@@ -39,7 +42,9 @@ class HifzController extends Notifier<Map<int, HifzEntry>> {
   /// تسجيل مراجعة اليوم لسورة محفوظة.
   Future<void> markReviewed(int surah) {
     final old = state[surah];
-    if (old == null || old.status != HifzStatus.memorized) return Future.value();
+    if (old == null || old.status != HifzStatus.memorized) {
+      return Future.value();
+    }
     return _save({...state, surah: HifzEntry(old.status, lastReview: clock())});
   }
 
@@ -47,8 +52,15 @@ class HifzController extends Notifier<Map<int, HifzEntry>> {
     state = next;
     await ref
         .read(sharedPreferencesProvider)
-        .setString(_k, jsonEncode({for (final e in next.entries) '${e.key}': e.value.toJson()}));
+        .setString(
+          _k,
+          jsonEncode({
+            for (final e in next.entries) '${e.key}': e.value.toJson(),
+          }),
+        );
   }
 }
 
-final hifzProvider = NotifierProvider<HifzController, Map<int, HifzEntry>>(HifzController.new);
+final hifzProvider = NotifierProvider<HifzController, Map<int, HifzEntry>>(
+  HifzController.new,
+);

@@ -32,12 +32,17 @@ class _AudioScreenState extends ConsumerState<AudioScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final reciter = reciterById(ref.watch(settingsProvider.select((s) => s.reciterId)));
+    final reciter = reciterById(
+      ref.watch(settingsProvider.select((s) => s.reciterId)),
+    );
     final playing = ref.watch(playbackProvider);
     final q = normalizeArabic(_query);
     final list = [
       for (final s in kSurahs)
-        if (q.isEmpty || normalizeArabic(s.name).contains(q) || s.number.toString() == q) s,
+        if (q.isEmpty ||
+            normalizeArabic(s.name).contains(q) ||
+            s.number.toString() == q)
+          s,
     ];
 
     return Column(
@@ -58,7 +63,10 @@ class _AudioScreenState extends ConsumerState<AudioScreen> {
                   leading: const AppSvgIcon(AppSvgIcons.audio, size: 30),
                   title: Text(reciter.name),
                   subtitle: Text('${reciter.style} • برواية حفص عن عاصم'),
-                  trailing: TextButton(onPressed: _pickReciter, child: const Text('تغيير')),
+                  trailing: TextButton(
+                    onPressed: _pickReciter,
+                    child: const Text('تغيير'),
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -84,15 +92,24 @@ class _AudioScreenState extends ConsumerState<AudioScreen> {
               return Card(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: current ? p.primary : p.border, width: current ? 1.5 : 1),
+                  side: BorderSide(
+                    color: current ? p.primary : p.border,
+                    width: current ? 1.5 : 1,
+                  ),
                 ),
                 child: ListTile(
-                  onTap: () => ref.read(playbackProvider.notifier).play(s.number),
+                  onTap: () =>
+                      ref.read(playbackProvider.notifier).play(s.number),
                   leading: NumberBadge(digits(s.number), gold: current),
-                  title: Text('سورة ${s.name}', style: context.text.cardTitle.copyWith(fontSize: 16)),
+                  title: Text(
+                    'سورة ${s.name}',
+                    style: context.text.cardTitle.copyWith(fontSize: 16),
+                  ),
                   subtitle: Text('${s.typeLabel} • ${digits(s.ayahCount)} آية'),
                   trailing: Icon(
-                    current && playing.playing ? Icons.graphic_eq_rounded : Icons.play_circle_outline_rounded,
+                    current && playing.playing
+                        ? Icons.graphic_eq_rounded
+                        : Icons.play_circle_outline_rounded,
                     color: p.primary,
                   ),
                 ),
@@ -127,7 +144,9 @@ class _ReciterSheet extends ConsumerWidget {
                   Navigator.of(context).pop();
                 },
                 leading: Icon(
-                  r.id == selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                  r.id == selected
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_off_rounded,
                   color: context.palette.primary,
                 ),
                 title: Text(r.name),

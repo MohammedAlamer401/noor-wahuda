@@ -12,13 +12,19 @@ void main() {
   });
 
   test('the 604 pages tile the whole Quran with no gap or overlap', () {
-    final all = <AyahRef>[for (var p = 1; p <= kTotalPages; p++) ...ayahsOnPage(p)];
+    final all = <AyahRef>[
+      for (var p = 1; p <= kTotalPages; p++) ...ayahsOnPage(p),
+    ];
     expect(all.length, 6236);
     expect(all.first, const AyahRef(1, 1));
     expect(all.last, const AyahRef(114, 6));
     // كل آية بعد سابقتها مباشرة بترتيب المصحف.
     for (var i = 1; i < all.length; i++) {
-      expect(nextAyah(all[i - 1].surah, all[i - 1].ayah), all[i], reason: 'عند ${all[i]}');
+      expect(
+        nextAyah(all[i - 1].surah, all[i - 1].ayah),
+        all[i],
+        reason: 'عند ${all[i]}',
+      );
     }
     // كل سورة تبدأ في صفحتها المسجَّلة.
     for (final s in kSurahs) {

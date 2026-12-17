@@ -8,7 +8,10 @@ import '../domain/mushaf_pages.dart';
 import '../domain/surah_meta.dart';
 
 /// «انتقال»: سورة، جزء، صفحة، أو آية معيّنة. يُرجع الموضع المختار.
-Future<AyahRef?> showGoToSheet(BuildContext context, {required int currentPage}) {
+Future<AyahRef?> showGoToSheet(
+  BuildContext context, {
+  required int currentPage,
+}) {
   return showModalBottomSheet<AyahRef>(
     context: context,
     isScrollControlled: true,
@@ -18,7 +21,8 @@ Future<AyahRef?> showGoToSheet(BuildContext context, {required int currentPage})
       initialChildSize: .8,
       maxChildSize: .95,
       minChildSize: .5,
-      builder: (_, controller) => _GoToSheet(controller: controller, currentPage: currentPage),
+      builder: (_, controller) =>
+          _GoToSheet(controller: controller, currentPage: currentPage),
     ),
   );
 }
@@ -36,7 +40,12 @@ class _GoToSheet extends StatelessWidget {
       child: Column(
         children: [
           const TabBar(
-            tabs: [Tab(text: 'سورة'), Tab(text: 'جزء'), Tab(text: 'صفحة'), Tab(text: 'آية')],
+            tabs: [
+              Tab(text: 'سورة'),
+              Tab(text: 'جزء'),
+              Tab(text: 'صفحة'),
+              Tab(text: 'آية'),
+            ],
           ),
           Expanded(
             child: TabBarView(
@@ -49,8 +58,11 @@ class _GoToSheet extends StatelessWidget {
                     return ListTile(
                       leading: NumberBadge(digits(s.number)),
                       title: Text('سورة ${s.name}'),
-                      subtitle: Text('${s.typeLabel} • ${digits(s.ayahCount)} آية • صفحة ${digits(s.startPage)}'),
-                      onTap: () => Navigator.of(context).pop(AyahRef(s.number, 1)),
+                      subtitle: Text(
+                        '${s.typeLabel} • ${digits(s.ayahCount)} آية • صفحة ${digits(s.startPage)}',
+                      ),
+                      onTap: () =>
+                          Navigator.of(context).pop(AyahRef(s.number, 1)),
                     );
                   },
                 ),
@@ -61,8 +73,11 @@ class _GoToSheet extends StatelessWidget {
                     return ListTile(
                       leading: NumberBadge(digits(j.juz), gold: true),
                       title: Text('الجزء ${digits(j.juz)}'),
-                      subtitle: Text('سورة ${surahByNumber(j.surah).name} — الآية ${digits(j.ayah)}'),
-                      onTap: () => Navigator.of(context).pop(AyahRef(j.surah, j.ayah)),
+                      subtitle: Text(
+                        'سورة ${surahByNumber(j.surah).name} — الآية ${digits(j.ayah)}',
+                      ),
+                      onTap: () =>
+                          Navigator.of(context).pop(AyahRef(j.surah, j.ayah)),
                     );
                   },
                 ),
@@ -70,7 +85,8 @@ class _GoToSheet extends StatelessWidget {
                   label: 'رقم الصفحة (من 1 إلى 604)',
                   max: kTotalPages,
                   initial: currentPage,
-                  onSubmit: (n) => Navigator.of(context).pop(firstAyahOfPage(n)),
+                  onSubmit: (n) =>
+                      Navigator.of(context).pop(firstAyahOfPage(n)),
                 ),
                 const _AyahEntry(),
               ],
@@ -83,7 +99,12 @@ class _GoToSheet extends StatelessWidget {
 }
 
 class _NumberEntry extends StatefulWidget {
-  const _NumberEntry({required this.label, required this.max, required this.initial, required this.onSubmit});
+  const _NumberEntry({
+    required this.label,
+    required this.max,
+    required this.initial,
+    required this.onSubmit,
+  });
 
   final String label;
   final int max;
@@ -124,11 +145,17 @@ class _NumberEntryState extends State<_NumberEntry> {
             autofocus: false,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(labelText: widget.label, errorText: _error),
+            decoration: InputDecoration(
+              labelText: widget.label,
+              errorText: _error,
+            ),
             onSubmitted: (_) => _go(),
           ),
           const SizedBox(height: 16),
-          SizedBox(width: double.infinity, child: FilledButton(onPressed: _go, child: const Text('انتقال'))),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(onPressed: _go, child: const Text('انتقال')),
+          ),
         ],
       ),
     );
@@ -175,7 +202,10 @@ class _AyahEntryState extends State<_AyahEntry> {
             decoration: const InputDecoration(labelText: 'السورة'),
             items: [
               for (final s in kSurahs)
-                DropdownMenuItem(value: s.number, child: Text('${digits(s.number)}. ${s.name}')),
+                DropdownMenuItem(
+                  value: s.number,
+                  child: Text('${digits(s.number)}. ${s.name}'),
+                ),
             ],
             onChanged: (v) => setState(() {
               _surah = v ?? _surah;
@@ -188,13 +218,17 @@ class _AyahEntryState extends State<_AyahEntry> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: InputDecoration(
-              labelText: 'رقم الآية (من 1 إلى ${surahByNumber(_surah).ayahCount})',
+              labelText:
+                  'رقم الآية (من 1 إلى ${surahByNumber(_surah).ayahCount})',
               errorText: _error,
             ),
             onSubmitted: (_) => _go(),
           ),
           const SizedBox(height: 16),
-          SizedBox(width: double.infinity, child: FilledButton(onPressed: _go, child: const Text('انتقال'))),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(onPressed: _go, child: const Text('انتقال')),
+          ),
           const SizedBox(height: 8),
           Text('يُفتح المصحف على صفحة الآية.', style: context.text.caption),
         ],

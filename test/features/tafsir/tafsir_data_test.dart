@@ -8,7 +8,9 @@ import 'package:noor_wahuda/features/tafsir/data/tafsir_repository.dart';
 void main() {
   for (final src in kTafsirSources) {
     test('${src.id}: 114 surahs, every ayah has non-empty tafsir', () {
-      final book = TafsirBook.parse(File('assets/data/tafsir_${src.id}.json').readAsStringSync());
+      final book = TafsirBook.parse(
+        File('assets/data/tafsir_${src.id}.json').readAsStringSync(),
+      );
       var total = 0;
       for (final s in kSurahs) {
         for (var a = 1; a <= s.ayahCount; a++) {
@@ -24,8 +26,13 @@ void main() {
   }
 
   test('muyassar content and search', () {
-    final book = TafsirBook.parse(File('assets/data/tafsir_muyassar.json').readAsStringSync());
-    expect(normalizeArabic(book.text(1, 2)!), contains('الحمد لله رب العالمين'));
+    final book = TafsirBook.parse(
+      File('assets/data/tafsir_muyassar.json').readAsStringSync(),
+    );
+    expect(
+      normalizeArabic(book.text(1, 2)!),
+      contains('الحمد لله رب العالمين'),
+    );
     final hits = book.search('الكرسي');
     expect(hits.any((h) => h.surah == 2 && h.ayah == 255), isTrue);
     expect(book.search(''), isEmpty);

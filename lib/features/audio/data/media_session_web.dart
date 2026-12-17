@@ -19,7 +19,9 @@ class MediaSessionBridge {
         ..['title'] = title.toJS
         ..['artist'] = artist.toJS
         ..['album'] = 'نور وهدى — القرآن الكريم'.toJS;
-      session['metadata'] = (ctor as JSFunction).callAsConstructor<JSObject>(init);
+      session['metadata'] = (ctor as JSFunction).callAsConstructor<JSObject>(
+        init,
+      );
     } catch (_) {}
   }
 
@@ -39,7 +41,11 @@ class MediaSessionBridge {
       final session = _session;
       if (session == null) return;
       void set(String action, void Function() cb) {
-        session.callMethod('setActionHandler'.toJS, action.toJS, (() => cb()).toJS);
+        session.callMethod(
+          'setActionHandler'.toJS,
+          action.toJS,
+          (() => cb()).toJS,
+        );
       }
 
       set('play', onPlay);

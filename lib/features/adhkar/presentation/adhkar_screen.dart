@@ -33,7 +33,10 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const ScreenHeader(title: 'الأذكار', subtitle: 'من «حصن المسلم» • تُصفَّر العدادات تلقائيًا كل يوم'),
+              const ScreenHeader(
+                title: 'الأذكار',
+                subtitle: 'من «حصن المسلم» • تُصفَّر العدادات تلقائيًا كل يوم',
+              ),
               const SizedBox(height: 12),
               SearchBar(
                 hintText: 'ابحث في الأذكار',
@@ -49,21 +52,34 @@ class _AdhkarScreenState extends ConsumerState<AdhkarScreen> {
         Expanded(
           child: repo.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (_, _) => const EmptyState(icon: AppSvgIcons.info, title: 'تعذّر تحميل الأذكار'),
+            error: (_, _) => const EmptyState(
+              icon: AppSvgIcons.info,
+              title: 'تعذّر تحميل الأذكار',
+            ),
             data: (r) {
               final cats = r.search(_query);
-              if (cats.isEmpty) return const EmptyState(icon: AppSvgIcons.search, title: 'لا توجد نتائج');
+              if (cats.isEmpty) {
+                return const EmptyState(
+                  icon: AppSvgIcons.search,
+                  title: 'لا توجد نتائج',
+                );
+              }
               return ListView.separated(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                 itemCount: cats.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (_, i) {
                   final c = cats[i];
-                  final done = c.items.where((d) => (counts[c.counterKey(d)] ?? 0) >= d.count).length;
+                  final done = c.items
+                      .where((d) => (counts[c.counterKey(d)] ?? 0) >= d.count)
+                      .length;
                   return Card(
                     child: ListTile(
                       onTap: () => context.push(AppRoutes.adhkarCategory(c.id)),
-                      leading: NumberBadge(digits(i + 1), gold: done == c.items.length),
+                      leading: NumberBadge(
+                        digits(i + 1),
+                        gold: done == c.items.length,
+                      ),
                       title: Text(c.name),
                       subtitle: Text(
                         done == 0

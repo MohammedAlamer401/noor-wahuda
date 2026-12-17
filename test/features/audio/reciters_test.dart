@@ -15,7 +15,11 @@ void main() {
       final t = ReciterTimings.parse(File(r.timingsAsset).readAsStringSync());
       for (var s = 1; s <= 114; s++) {
         final a = t.surah(s);
-        expect(a.ayahCount, surahByNumber(s).ayahCount, reason: '${r.id} surah $s');
+        expect(
+          a.ayahCount,
+          surahByNumber(s).ayahCount,
+          reason: '${r.id} surah $s',
+        );
         expect(a.starts.first, 0);
         expect(a.url, startsWith('https://download.quranicaudio.com/'));
         expect(a.url, endsWith('.mp3'));
@@ -39,7 +43,9 @@ void main() {
       '{"url":"https://x/y/{nnn}.mp3","surahs":{"1":[0,5,9]}}',
     );
     expect(t.surah(1).url, 'https://x/y/001.mp3');
-    final u = ReciterTimings.parse('{"url":"https://x/y/{n}.mp3","surahs":{"1":[0,5,9]}}');
+    final u = ReciterTimings.parse(
+      '{"url":"https://x/y/{n}.mp3","surahs":{"1":[0,5,9]}}',
+    );
     expect(u.surah(1).url, 'https://x/y/1.mp3');
   });
 }

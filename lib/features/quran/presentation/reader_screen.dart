@@ -33,8 +33,13 @@ class ReaderScreen extends ConsumerStatefulWidget {
 
 class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   late final int _surah = widget.surah.clamp(1, 114);
-  late int _page = pageOf(_surah, widget.initialAyah.clamp(1, surahByNumber(_surah).ayahCount));
-  late final PageController _controller = PageController(initialPage: _page - 1);
+  late int _page = pageOf(
+    _surah,
+    widget.initialAyah.clamp(1, surahByNumber(_surah).ayahCount),
+  );
+  late final PageController _controller = PageController(
+    initialPage: _page - 1,
+  );
   int? _selected;
 
   @override
@@ -42,7 +47,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     super.initState();
     if (widget.initialAyah > 1) _selected = _surah * 1000 + widget.initialAyah;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(lastReadProvider.notifier).set(_surah, widget.initialAyah);
+      if (mounted) {
+        ref.read(lastReadProvider.notifier).set(_surah, widget.initialAyah);
+      }
     });
   }
 
@@ -89,10 +96,17 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   Widget build(BuildContext context) {
     // أثناء التلاوة يتبع القارئ الآية الجارية.
     ref.listen(playbackProvider, (prev, next) {
-      if (next.active && (prev == null || prev.ayah != next.ayah || prev.surah != next.surah)) {
+      if (next.active &&
+          (prev == null ||
+              prev.ayah != next.ayah ||
+              prev.surah != next.surah)) {
         final page = pageOf(next.surah, next.ayah);
         if (page != _page && _controller.hasClients) {
-          _controller.animateToPage(page - 1, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+          _controller.animateToPage(
+            page - 1,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+          );
         }
       }
     });
@@ -129,7 +143,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         controller: _controller,
         itemCount: kTotalPages,
         onPageChanged: _onPageChanged,
-        itemBuilder: (_, i) => _MushafPage(page: i + 1, selected: _selected, onAyahTap: _showAyahActions),
+        itemBuilder: (_, i) => _MushafPage(
+          page: i + 1,
+          selected: _selected,
+          onAyahTap: _showAyahActions,
+        ),
       ),
       bottomNavigationBar: const MiniPlayer(),
     );
@@ -137,7 +155,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 }
 
 class _MushafPage extends ConsumerWidget {
-  const _MushafPage({required this.page, required this.selected, required this.onAyahTap});
+  const _MushafPage({
+    required this.page,
+    required this.selected,
+    required this.onAyahTap,
+  });
 
   final int page;
   final int? selected;
@@ -148,7 +170,9 @@ class _MushafPage extends ConsumerWidget {
     final p = context.palette;
     final repo = ref.watch(quranRepositoryProvider);
     final fontSize = ref.watch(settingsProvider.select((s) => s.fontSize));
-    final marked = {for (final b in ref.watch(bookmarksProvider)) b.surah * 1000 + b.ayah};
+    final marked = {
+      for (final b in ref.watch(bookmarksProvider)) b.surah * 1000 + b.ayah,
+    };
     final playingKey = ref.watch(playbackProvider.select((s) => s.currentKey));
 
     // تجميع آيات الصفحة حسب السورة (قد تبدأ سورة جديدة في منتصف الصفحة).
@@ -165,7 +189,12 @@ class _MushafPage extends ConsumerWidget {
           if (repo.text(e.key, n) case final t?) Ayah(e.key, n, t),
       ];
       if (e.value.first == 1) {
-        children.add(_SurahBanner(meta: meta, showBasmala: e.key != 1 && e.key != 9 && ayahs.isNotEmpty));
+        children.add(
+          _SurahBanner(
+            meta: meta,
+            showBasmala: e.key != 1 && e.key != 9 && ayahs.isNotEmpty,
+          ),
+        );
       }
       children.add(
         ayahs.isEmpty
@@ -194,7 +223,9 @@ class _MushafPage extends ConsumerWidget {
         Center(
           child: Text(
             digits(page),
-            style: AppTextStyles.tabular(AppTextStyles.style(14, FontWeight.w700, color: p.textSecondary)),
+            style: AppTextStyles.tabular(
+              AppTextStyles.style(14, FontWeight.w700, color: p.textSecondary),
+            ),
           ),
         ),
       ],
@@ -228,9 +259,16 @@ class _SurahBanner extends StatelessWidget {
               Text(meta.typeLabel, style: context.text.caption),
               Text(
                 'سُورَةُ ${meta.name}',
-                style: AppTextStyles.style(21, FontWeight.w700, color: p.primaryDark),
+                style: AppTextStyles.style(
+                  21,
+                  FontWeight.w700,
+                  color: p.primaryDark,
+                ),
               ),
-              Text('${digits(meta.ayahCount)} آيات', style: context.text.caption),
+              Text(
+                '${digits(meta.ayahCount)} آيات',
+                style: context.text.caption,
+              ),
             ],
           ),
         ),
@@ -241,7 +279,9 @@ class _SurahBanner extends StatelessWidget {
               child: Text(
                 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',
                 textAlign: TextAlign.center,
-                style: context.text.quran(ref.watch(settingsProvider.select((s) => s.fontSize))),
+                style: context.text.quran(
+                  ref.watch(settingsProvider.select((s) => s.fontSize)),
+                ),
               ),
             ),
           ),
@@ -293,7 +333,9 @@ class _AyahActionsSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final marked = ref.watch(bookmarksProvider).contains(Bookmark(ayah.surah, ayah.number));
+    final marked = ref
+        .watch(bookmarksProvider)
+        .contains(Bookmark(ayah.surah, ayah.number));
     final name = surahByNumber(ayah.surah).name;
     // نغلق القائمة أولًا ثم نفتح الشاشة التالية على سياق الشاشة الأم.
     final host = Navigator.of(context);
@@ -306,13 +348,18 @@ class _AyahActionsSheet extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text('سورة $name — الآية ${digits(ayah.number)}', style: context.text.screenTitle),
+              child: Text(
+                'سورة $name — الآية ${digits(ayah.number)}',
+                style: context.text.screenTitle,
+              ),
             ),
             ListTile(
               leading: const Icon(Icons.play_circle_outline_rounded),
               title: const Text('استماع من هذه الآية'),
               onTap: () {
-                ref.read(playbackProvider.notifier).play(ayah.surah, from: ayah.number);
+                ref
+                    .read(playbackProvider.notifier)
+                    .play(ayah.surah, from: ayah.number);
                 host.pop();
               },
             ),
@@ -320,7 +367,9 @@ class _AyahActionsSheet extends ConsumerWidget {
               leading: AppSvgIcon(AppSvgIcons.bookmark, muted: !marked),
               title: Text(marked ? 'إزالة العلامة' : 'حفظ كعلامة مرجعية'),
               onTap: () {
-                ref.read(bookmarksProvider.notifier).toggle(ayah.surah, ayah.number);
+                ref
+                    .read(bookmarksProvider.notifier)
+                    .toggle(ayah.surah, ayah.number);
                 host.pop();
               },
             ),
@@ -337,7 +386,12 @@ class _AyahActionsSheet extends ConsumerWidget {
               title: const Text('مشاركة كبطاقة'),
               onTap: () {
                 host.pop();
-                showAyahCardSheet(parent, surah: ayah.surah, ayah: ayah.number, text: ayah.text);
+                showAyahCardSheet(
+                  parent,
+                  surah: ayah.surah,
+                  ayah: ayah.number,
+                  text: ayah.text,
+                );
               },
             ),
             ListTile(
@@ -345,7 +399,9 @@ class _AyahActionsSheet extends ConsumerWidget {
               title: const Text('نسخ الآية'),
               onTap: () async {
                 await Clipboard.setData(
-                  ClipboardData(text: '${ayah.text} ﴿${arabicIndic(ayah.number)}﴾ [$name]'),
+                  ClipboardData(
+                    text: '${ayah.text} ﴿${arabicIndic(ayah.number)}﴾ [$name]',
+                  ),
                 );
                 if (context.mounted) host.pop();
               },

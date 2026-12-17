@@ -20,7 +20,10 @@ class HifzEntry {
   };
 
   static HifzEntry fromJson(Map<String, dynamic> j) => HifzEntry(
-    HifzStatus.values.firstWhere((e) => e.name == j['s'], orElse: () => HifzStatus.none),
+    HifzStatus.values.firstWhere(
+      (e) => e.name == j['s'],
+      orElse: () => HifzStatus.none,
+    ),
     lastReview: j['r'] == null ? null : DateTime.tryParse(j['r'] as String),
   );
 }
@@ -44,7 +47,12 @@ int overdueDays(HifzEntry e, DateTime now) {
 }
 
 class HifzSummary {
-  const HifzSummary({required this.memorizedSurahs, required this.memorizedAyahs, required this.learning, required this.due});
+  const HifzSummary({
+    required this.memorizedSurahs,
+    required this.memorizedAyahs,
+    required this.learning,
+    required this.due,
+  });
 
   final int memorizedSurahs;
   final int memorizedAyahs;
@@ -65,5 +73,10 @@ HifzSummary summarize(Map<int, HifzEntry> entries, DateTime now) {
     }
     if (isDueForReview(e.value, now)) due++;
   }
-  return HifzSummary(memorizedSurahs: surahs, memorizedAyahs: ayahs, learning: learning, due: due);
+  return HifzSummary(
+    memorizedSurahs: surahs,
+    memorizedAyahs: ayahs,
+    learning: learning,
+    due: due,
+  );
 }

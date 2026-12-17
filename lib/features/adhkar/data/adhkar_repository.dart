@@ -16,7 +16,11 @@ class Dhikr {
 }
 
 class DhikrCategory {
-  const DhikrCategory({required this.id, required this.name, required this.items});
+  const DhikrCategory({
+    required this.id,
+    required this.name,
+    required this.items,
+  });
 
   final int id;
   final String name;
@@ -40,13 +44,18 @@ class AdhkarRepository {
           name: c['name'] as String,
           items: [
             for (final i in (c['items'] as List).cast<Map<String, dynamic>>())
-              Dhikr(id: i['id'] as int, text: i['text'] as String, count: i['count'] as int),
+              Dhikr(
+                id: i['id'] as int,
+                text: i['text'] as String,
+                count: i['count'] as int,
+              ),
           ],
         ),
     ]);
   }
 
-  static Future<AdhkarRepository> load() async => parse(await rootBundle.loadString('assets/data/adhkar.json'));
+  static Future<AdhkarRepository> load() async =>
+      parse(await rootBundle.loadString('assets/data/adhkar.json'));
 
   DhikrCategory? byId(int id) {
     for (final c in categories) {
@@ -66,4 +75,6 @@ class AdhkarRepository {
   }
 }
 
-final adhkarRepositoryProvider = FutureProvider<AdhkarRepository>((ref) => AdhkarRepository.load());
+final adhkarRepositoryProvider = FutureProvider<AdhkarRepository>(
+  (ref) => AdhkarRepository.load(),
+);

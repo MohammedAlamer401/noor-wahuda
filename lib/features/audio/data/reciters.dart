@@ -26,7 +26,8 @@ const List<Reciter> kReciters = [
   Reciter('shatri', 'الشيخ أبو بكر الشاطري', 'مرتّل'),
 ];
 
-Reciter reciterById(String id) => kReciters.firstWhere((r) => r.id == id, orElse: () => kReciters.first);
+Reciter reciterById(String id) =>
+    kReciters.firstWhere((r) => r.id == id, orElse: () => kReciters.first);
 
 /// تلاوة سورة كاملة: رابط الملف وبداية كل آية بالميلي ثانية.
 class SurahAudio {
@@ -41,7 +42,8 @@ class SurahAudio {
   int get ayahCount => starts.length;
 
   /// موضع بداية الآية [ayah] (يبدأ العدّ من 1).
-  Duration startOf(int ayah) => Duration(milliseconds: starts[(ayah - 1).clamp(0, starts.length - 1)]);
+  Duration startOf(int ayah) =>
+      Duration(milliseconds: starts[(ayah - 1).clamp(0, starts.length - 1)]);
 
   /// الآية التي تُتلى عند الموضع [ms] (1-based).
   int ayahAt(int ms) {
@@ -82,6 +84,11 @@ class ReciterTimings {
   }
 }
 
-final reciterTimingsProvider = FutureProvider.family<ReciterTimings, String>((ref, id) async {
-  return ReciterTimings.parse(await rootBundle.loadString(reciterById(id).timingsAsset));
+final reciterTimingsProvider = FutureProvider.family<ReciterTimings, String>((
+  ref,
+  id,
+) async {
+  return ReciterTimings.parse(
+    await rootBundle.loadString(reciterById(id).timingsAsset),
+  );
 });

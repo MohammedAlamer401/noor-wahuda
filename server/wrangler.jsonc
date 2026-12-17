@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "noor-wahuda",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  // نسخة الويب من Flutter: flutter build web --release --no-web-resources-cdn --base-href "/"
+  "assets": {
+    "directory": "../build/web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // يرسل التذكيرات المستحقة كل دقيقة.
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "noor-wahuda",
+      "database_id": "6f36b6ff-4232-49d3-b7ba-580e348d0c0a"
+    }
+  ],
+  "vars": {
+    "VAPID_PUBLIC_KEY": "BPYNvg6NTfCBglhsXjiv0Zbu0eXJWQSgC3BfVdjWmzjRvKAQKrMkbcaGGeNe7NeTCQUlev3lXZJi2YqC1_sOSDc",
+    "VAPID_SUBJECT": ""
+  },
+  "observability": { "enabled": true }
+}

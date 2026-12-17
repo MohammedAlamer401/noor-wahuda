@@ -11,9 +11,27 @@ void main() {
   test('review due logic', () {
     expect(isDueForReview(const HifzEntry(HifzStatus.learning), now), isFalse);
     expect(isDueForReview(const HifzEntry(HifzStatus.memorized), now), isTrue);
-    expect(isDueForReview(HifzEntry(HifzStatus.memorized, lastReview: DateTime(2026, 6, 14)), now), isFalse);
-    expect(isDueForReview(HifzEntry(HifzStatus.memorized, lastReview: DateTime(2026, 6, 13, 23)), now), isTrue);
-    expect(overdueDays(HifzEntry(HifzStatus.memorized, lastReview: DateTime(2026, 6, 10)), now), 3);
+    expect(
+      isDueForReview(
+        HifzEntry(HifzStatus.memorized, lastReview: DateTime(2026, 6, 14)),
+        now,
+      ),
+      isFalse,
+    );
+    expect(
+      isDueForReview(
+        HifzEntry(HifzStatus.memorized, lastReview: DateTime(2026, 6, 13, 23)),
+        now,
+      ),
+      isTrue,
+    );
+    expect(
+      overdueDays(
+        HifzEntry(HifzStatus.memorized, lastReview: DateTime(2026, 6, 10)),
+        now,
+      ),
+      3,
+    );
   });
 
   test('summary counts ayahs of memorized surahs', () {
@@ -32,7 +50,9 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     ProviderContainer make() {
-      final c = ProviderContainer(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)]);
+      final c = ProviderContainer(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      );
       addTearDown(c.dispose);
       return c;
     }
@@ -44,7 +64,10 @@ void main() {
     await n.setStatus(1, HifzStatus.memorized);
     await n.markReviewed(1);
     expect(c.read(hifzProvider)[1]!.lastReview, now);
-    await n.setStatus(1, HifzStatus.learning); // تغيير الحالة لا يمسح تاريخ المراجعة
+    await n.setStatus(
+      1,
+      HifzStatus.learning,
+    ); // تغيير الحالة لا يمسح تاريخ المراجعة
     expect(c.read(hifzProvider)[1]!.lastReview, now);
 
     final again = make();

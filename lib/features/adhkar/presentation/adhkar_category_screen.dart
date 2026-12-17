@@ -20,25 +20,49 @@ class AdhkarCategoryScreen extends ConsumerWidget {
     final repo = ref.watch(adhkarRepositoryProvider);
     final counts = ref.watch(dhikrCountsProvider);
     return repo.when(
-      loading: () => Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator())),
-      error: (_, _) => Scaffold(appBar: AppBar(), body: const EmptyState(icon: AppSvgIcons.info, title: 'تعذّر تحميل الأذكار')),
+      loading: () => Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+      error: (_, _) => Scaffold(
+        appBar: AppBar(),
+        body: const EmptyState(
+          icon: AppSvgIcons.info,
+          title: 'تعذّر تحميل الأذكار',
+        ),
+      ),
       data: (r) {
         final cat = r.byId(categoryId);
         if (cat == null) {
-          return Scaffold(appBar: AppBar(), body: const EmptyState(icon: AppSvgIcons.info, title: 'الفئة غير موجودة'));
+          return Scaffold(
+            appBar: AppBar(),
+            body: const EmptyState(
+              icon: AppSvgIcons.info,
+              title: 'الفئة غير موجودة',
+            ),
+          );
         }
         return Scaffold(
-          appBar: AppBar(title: Text(cat.name, maxLines: 2, overflow: TextOverflow.ellipsis)),
+          appBar: AppBar(
+            title: Text(cat.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+          ),
           body: ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             itemCount: cat.items.length + 1,
             separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (_, i) {
               if (i == cat.items.length) {
-                return Text('المصدر: حصن المسلم — سعيد بن علي بن وهف القحطاني.', style: context.text.caption);
+                return Text(
+                  'المصدر: حصن المسلم — سعيد بن علي بن وهف القحطاني.',
+                  style: context.text.caption,
+                );
               }
               final d = cat.items[i];
-              return _DhikrCard(dhikr: d, counterKey: cat.counterKey(d), count: counts[cat.counterKey(d)] ?? 0);
+              return _DhikrCard(
+                dhikr: d,
+                counterKey: cat.counterKey(d),
+                count: counts[cat.counterKey(d)] ?? 0,
+              );
             },
           ),
         );
@@ -48,7 +72,11 @@ class AdhkarCategoryScreen extends ConsumerWidget {
 }
 
 class _DhikrCard extends ConsumerWidget {
-  const _DhikrCard({required this.dhikr, required this.counterKey, required this.count});
+  const _DhikrCard({
+    required this.dhikr,
+    required this.counterKey,
+    required this.count,
+  });
 
   final Dhikr dhikr;
   final String counterKey;
@@ -76,7 +104,12 @@ class _DhikrCard extends ConsumerWidget {
               Text(
                 dhikr.text,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.style(18, FontWeight.w500, color: p.textPrimary, height: 2.0),
+                style: AppTextStyles.style(
+                  18,
+                  FontWeight.w500,
+                  color: p.textPrimary,
+                  height: 2.0,
+                ),
               ),
               const SizedBox(height: 12),
               ClipRRect(
@@ -92,12 +125,29 @@ class _DhikrCard extends ConsumerWidget {
                 children: [
                   Text(
                     '${digits(count)} / ${digits(dhikr.count)}',
-                    style: AppTextStyles.tabular(AppTextStyles.style(14, FontWeight.w700, color: p.textPrimary)),
+                    style: AppTextStyles.tabular(
+                      AppTextStyles.style(
+                        14,
+                        FontWeight.w700,
+                        color: p.textPrimary,
+                      ),
+                    ),
                   ),
-                  if (done) ...[const SizedBox(width: 6), Icon(Icons.check_circle_rounded, size: 18, color: p.success)],
+                  if (done) ...[
+                    const SizedBox(width: 6),
+                    Icon(
+                      Icons.check_circle_rounded,
+                      size: 18,
+                      color: p.success,
+                    ),
+                  ],
                   const Spacer(),
                   TextButton.icon(
-                    onPressed: count == 0 ? null : () => ref.read(dhikrCountsProvider.notifier).reset(counterKey),
+                    onPressed: count == 0
+                        ? null
+                        : () => ref
+                              .read(dhikrCountsProvider.notifier)
+                              .reset(counterKey),
                     icon: const Icon(Icons.refresh_rounded, size: 18),
                     label: const Text('تصفير'),
                   ),

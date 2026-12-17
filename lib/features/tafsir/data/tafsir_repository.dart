@@ -17,12 +17,22 @@ class TafsirSource {
 }
 
 const List<TafsirSource> kTafsirSources = [
-  TafsirSource('muyassar', 'التفسير الميسر', 'مجمع الملك فهد لطباعة المصحف الشريف'),
-  TafsirSource('jalalayn', 'تفسير الجلالين', 'جلال الدين المحلي وجلال الدين السيوطي'),
+  TafsirSource(
+    'muyassar',
+    'التفسير الميسر',
+    'مجمع الملك فهد لطباعة المصحف الشريف',
+  ),
+  TafsirSource(
+    'jalalayn',
+    'تفسير الجلالين',
+    'جلال الدين المحلي وجلال الدين السيوطي',
+  ),
 ];
 
-TafsirSource tafsirSourceById(String id) =>
-    kTafsirSources.firstWhere((s) => s.id == id, orElse: () => kTafsirSources.first);
+TafsirSource tafsirSourceById(String id) => kTafsirSources.firstWhere(
+  (s) => s.id == id,
+  orElse: () => kTafsirSources.first,
+);
 
 class TafsirHit {
   const TafsirHit(this.surah, this.ayah, this.text);
@@ -58,7 +68,8 @@ class TafsirBook {
     if (q.isEmpty) return const [];
     final norm = _normalized ??= [
       for (final e in _surahs.entries)
-        for (var i = 0; i < e.value.length; i++) (e.key, i + 1, normalizeArabic(e.value[i])),
+        for (var i = 0; i < e.value.length; i++)
+          (e.key, i + 1, normalizeArabic(e.value[i])),
     ];
     final out = <TafsirHit>[];
     for (final (s, a, n) in norm) {
@@ -72,7 +83,10 @@ class TafsirBook {
 }
 
 /// يُحمَّل الكتاب عند أول طلب فقط.
-final tafsirBookProvider = FutureProvider.family<TafsirBook, String>((ref, id) async {
+final tafsirBookProvider = FutureProvider.family<TafsirBook, String>((
+  ref,
+  id,
+) async {
   final raw = await rootBundle.loadString('assets/data/tafsir_$id.json');
   return TafsirBook.parse(raw);
 });

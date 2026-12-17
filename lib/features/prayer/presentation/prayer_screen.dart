@@ -50,7 +50,11 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
     var next = times.next(now);
     var nextIsTomorrow = false;
     if (next == null) {
-      final tomorrow = calculate(city, prefs.method, now.add(const Duration(days: 1)));
+      final tomorrow = calculate(
+        city,
+        prefs.method,
+        now.add(const Duration(days: 1)),
+      );
       next = tomorrow.times.entries.first;
       nextIsTomorrow = true;
     }
@@ -66,15 +70,30 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  Text('الصلاة القادمة', style: AppTextStyles.style(13, FontWeight.w500, color: Colors.white70)),
+                  Text(
+                    'الصلاة القادمة',
+                    style: AppTextStyles.style(
+                      13,
+                      FontWeight.w500,
+                      color: Colors.white70,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Text(
                     prayerName(next.key),
-                    style: AppTextStyles.style(30, FontWeight.w800, color: Colors.white),
+                    style: AppTextStyles.style(
+                      30,
+                      FontWeight.w800,
+                      color: Colors.white,
+                    ),
                   ),
                   Text(
                     '${_hm(next.value)}${nextIsTomorrow ? ' (غدًا)' : ''} • بعد ${_remaining(next.value.difference(now))}',
-                    style: AppTextStyles.style(15, FontWeight.w600, color: p.accentSoft),
+                    style: AppTextStyles.style(
+                      15,
+                      FontWeight.w600,
+                      color: p.accentSoft,
+                    ),
                   ),
                 ],
               ),
@@ -86,7 +105,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
                 side: BorderSide(
-                  color: !nextIsTomorrow && e.key == next.key ? p.primary : p.border,
+                  color: !nextIsTomorrow && e.key == next.key
+                      ? p.primary
+                      : p.border,
                   width: !nextIsTomorrow && e.key == next.key ? 1.5 : 1,
                 ),
               ),
@@ -94,7 +115,13 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                 title: Text(prayerName(e.key)),
                 trailing: Text(
                   _hm(e.value),
-                  style: AppTextStyles.tabular(AppTextStyles.style(17, FontWeight.w700, color: p.textPrimary)),
+                  style: AppTextStyles.tabular(
+                    AppTextStyles.style(
+                      17,
+                      FontWeight.w700,
+                      color: p.textPrimary,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -113,7 +140,9 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
                 ListTile(
                   leading: const Icon(Icons.calculate_outlined),
                   title: const Text('طريقة الحساب'),
-                  subtitle: Text(kMethodNames[prefs.method] ?? prefs.method.name),
+                  subtitle: Text(
+                    kMethodNames[prefs.method] ?? prefs.method.name,
+                  ),
                   trailing: const Icon(Icons.expand_more_rounded),
                   onTap: () => _pickMethod(context),
                 ),

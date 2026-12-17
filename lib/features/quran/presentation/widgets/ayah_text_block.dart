@@ -64,13 +64,15 @@ class _AyahTextBlockState extends State<AyahTextBlock> {
       final highlighted = key == widget.playing
           ? p.primarySoft
           : key == widget.selected
-              ? p.accentSoft
-              : null;
+          ? p.accentSoft
+          : null;
       spans.add(
         TextSpan(
           text: '${a.text} ',
           recognizer: tap,
-          style: highlighted == null ? null : TextStyle(backgroundColor: highlighted),
+          style: highlighted == null
+              ? null
+              : TextStyle(backgroundColor: highlighted),
         ),
       );
       final marked = widget.bookmarked.contains(key);

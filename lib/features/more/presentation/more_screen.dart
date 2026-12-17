@@ -43,6 +43,13 @@ class MoreScreen extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         item(
+          AppSvgIcons.bell,
+          'التذكيرات والإشعارات',
+          'الورد والأذكار ومواقيت الصلاة',
+          AppRoutes.reminders,
+        ),
+        const SizedBox(height: 8),
+        item(
           AppSvgIcons.check,
           'الحفظ والمراجعة',
           'تابع محفوظك وموعد مراجعة كل سورة',

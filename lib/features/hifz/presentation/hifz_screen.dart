@@ -35,7 +35,12 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
     final sum = summarize(entries, now);
     final list = [
       for (final s in kSurahs)
-        if (!_dueOnly || isDueForReview(entries[s.number] ?? const HifzEntry(HifzStatus.none), now)) s,
+        if (!_dueOnly ||
+            isDueForReview(
+              entries[s.number] ?? const HifzEntry(HifzStatus.none),
+              now,
+            ))
+          s,
     ];
 
     return Scaffold(
@@ -53,7 +58,11 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
                   const SizedBox(height: 10),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(99),
-                    child: LinearProgressIndicator(value: sum.fraction, minHeight: 10, color: p.primary),
+                    child: LinearProgressIndicator(
+                      value: sum.fraction,
+                      minHeight: 10,
+                      color: p.primary,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -74,15 +83,26 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
             value: _dueOnly,
             onChanged: (v) => setState(() => _dueOnly = v),
             title: const Text('المستحقة للمراجعة فقط'),
-            subtitle: Text('تُعدّ السورة مستحقة بعد ${digits(kReviewIntervalDays)} أيام من آخر مراجعة'),
+            subtitle: Text(
+              'تُعدّ السورة مستحقة بعد ${digits(kReviewIntervalDays)} أيام من آخر مراجعة',
+            ),
           ),
           if (list.isEmpty)
             Padding(
               padding: const EdgeInsets.all(24),
-              child: Center(child: Text('لا توجد سور مستحقة للمراجعة الآن 🎉', style: context.text.label)),
+              child: Center(
+                child: Text(
+                  'لا توجد سور مستحقة للمراجعة الآن 🎉',
+                  style: context.text.label,
+                ),
+              ),
             ),
           for (final s in list)
-            _SurahRow(surah: s, entry: entries[s.number] ?? const HifzEntry(HifzStatus.none), now: now),
+            _SurahRow(
+              surah: s,
+              entry: entries[s.number] ?? const HifzEntry(HifzStatus.none),
+              now: now,
+            ),
         ],
       ),
     );
@@ -90,7 +110,11 @@ class _HifzScreenState extends ConsumerState<HifzScreen> {
 }
 
 class _SurahRow extends ConsumerWidget {
-  const _SurahRow({required this.surah, required this.entry, required this.now});
+  const _SurahRow({
+    required this.surah,
+    required this.entry,
+    required this.now,
+  });
 
   final SurahMeta surah;
   final HifzEntry entry;
@@ -103,24 +127,31 @@ class _SurahRow extends ConsumerWidget {
     final last = entry.lastReview;
     final detail = switch (entry.status) {
       HifzStatus.memorized when last == null => 'محفوظة — لم تُراجَع بعد',
-      HifzStatus.memorized => due
-          ? 'تحتاج مراجعة (تأخّرت ${digits(overdueDays(entry, now))} يومًا)'
-          : 'راجعتها قبل ${digits(DateTime(now.year, now.month, now.day).difference(DateTime(last!.year, last.month, last.day)).inDays)} يومًا',
+      HifzStatus.memorized =>
+        due
+            ? 'تحتاج مراجعة (تأخّرت ${digits(overdueDays(entry, now))} يومًا)'
+            : 'راجعتها قبل ${digits(DateTime(now.year, now.month, now.day).difference(DateTime(last!.year, last.month, last.day)).inDays)} يومًا',
       _ => _statusLabel(entry.status),
     };
     return Card(
       child: ListTile(
         onTap: () => _edit(context, ref),
-        leading: NumberBadge(digits(surah.number), gold: entry.status == HifzStatus.memorized),
+        leading: NumberBadge(
+          digits(surah.number),
+          gold: entry.status == HifzStatus.memorized,
+        ),
         title: Text('سورة ${surah.name}'),
         subtitle: Text(detail, style: TextStyle(color: due ? p.warning : null)),
         trailing: Icon(
           switch (entry.status) {
-            HifzStatus.memorized => due ? Icons.update_rounded : Icons.check_circle_rounded,
+            HifzStatus.memorized =>
+              due ? Icons.update_rounded : Icons.check_circle_rounded,
             HifzStatus.learning => Icons.edit_note_rounded,
             HifzStatus.none => Icons.circle_outlined,
           },
-          color: due ? p.warning : (entry.status == HifzStatus.none ? p.textSecondary : p.success),
+          color: due
+              ? p.warning
+              : (entry.status == HifzStatus.none ? p.textSecondary : p.success),
         ),
       ),
     );
@@ -136,12 +167,17 @@ class _SurahRow extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text('سورة ${surah.name}', style: context.text.screenTitle),
+              child: Text(
+                'سورة ${surah.name}',
+                style: context.text.screenTitle,
+              ),
             ),
             for (final s in HifzStatus.values)
               ListTile(
                 leading: Icon(
-                  entry.status == s ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                  entry.status == s
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_off_rounded,
                   color: context.palette.primary,
                 ),
                 title: Text(_statusLabel(s)),

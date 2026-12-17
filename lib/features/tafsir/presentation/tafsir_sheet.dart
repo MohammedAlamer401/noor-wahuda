@@ -20,13 +20,19 @@ Future<void> showTafsirSheet(BuildContext context, int surah, int ayah) {
       initialChildSize: .75,
       minChildSize: .4,
       maxChildSize: .95,
-      builder: (_, controller) => TafsirSheet(surah: surah, ayah: ayah, controller: controller),
+      builder: (_, controller) =>
+          TafsirSheet(surah: surah, ayah: ayah, controller: controller),
     ),
   );
 }
 
 class TafsirSheet extends ConsumerStatefulWidget {
-  const TafsirSheet({super.key, required this.surah, required this.ayah, this.controller});
+  const TafsirSheet({
+    super.key,
+    required this.surah,
+    required this.ayah,
+    this.controller,
+  });
 
   final int surah;
   final int ayah;
@@ -45,7 +51,9 @@ class _TafsirSheetState extends ConsumerState<TafsirSheet> {
 
   AyahRef? _prev() {
     if (_ref.ayah > 1) return AyahRef(_ref.surah, _ref.ayah - 1);
-    if (_ref.surah > 1) return AyahRef(_ref.surah - 1, surahByNumber(_ref.surah - 1).ayahCount);
+    if (_ref.surah > 1) {
+      return AyahRef(_ref.surah - 1, surahByNumber(_ref.surah - 1).ayahCount);
+    }
     return null;
   }
 
@@ -55,7 +63,9 @@ class _TafsirSheetState extends ConsumerState<TafsirSheet> {
     final sourceId = ref.watch(tafsirChoiceProvider);
     final source = tafsirSourceById(sourceId);
     final book = ref.watch(tafsirBookProvider(source.id));
-    final ayahText = ref.read(quranRepositoryProvider).text(_ref.surah, _ref.ayah);
+    final ayahText = ref
+        .read(quranRepositoryProvider)
+        .text(_ref.surah, _ref.ayah);
 
     return ListView(
       controller: widget.controller,
@@ -92,14 +102,22 @@ class _TafsirSheetState extends ConsumerState<TafsirSheet> {
               color: p.primarySoft,
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Text(ayahText, textAlign: TextAlign.center, style: context.text.quran(22)),
+            child: Text(
+              ayahText,
+              textAlign: TextAlign.center,
+              style: context.text.quran(22),
+            ),
           ),
         const SizedBox(height: 4),
         SegmentedButton<String>(
           showSelectedIcon: false,
-          segments: [for (final s in kTafsirSources) ButtonSegment(value: s.id, label: Text(s.name))],
+          segments: [
+            for (final s in kTafsirSources)
+              ButtonSegment(value: s.id, label: Text(s.name)),
+          ],
           selected: {source.id},
-          onSelectionChanged: (s) => ref.read(tafsirChoiceProvider.notifier).set(s.first),
+          onSelectionChanged: (s) =>
+              ref.read(tafsirChoiceProvider.notifier).set(s.first),
         ),
         const SizedBox(height: 12),
         book.when(
@@ -107,10 +125,16 @@ class _TafsirSheetState extends ConsumerState<TafsirSheet> {
             padding: EdgeInsets.all(24),
             child: Center(child: CircularProgressIndicator()),
           ),
-          error: (_, _) => Text('تعذّر تحميل التفسير', style: context.text.caption),
+          error: (_, _) =>
+              Text('تعذّر تحميل التفسير', style: context.text.caption),
           data: (b) => SelectableText(
             b.text(_ref.surah, _ref.ayah) ?? 'لا يوجد تفسير لهذه الآية.',
-            style: AppTextStyles.style(17, FontWeight.w500, color: p.textPrimary, height: 2.0),
+            style: AppTextStyles.style(
+              17,
+              FontWeight.w500,
+              color: p.textPrimary,
+              height: 2.0,
+            ),
           ),
         ),
         const SizedBox(height: 16),

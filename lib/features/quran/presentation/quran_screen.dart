@@ -97,8 +97,14 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                 SegmentedButton<_Scope>(
                   showSelectedIcon: false,
                   segments: const [
-                    ButtonSegment(value: _Scope.ayahs, label: Text('في الآيات')),
-                    ButtonSegment(value: _Scope.tafsir, label: Text('في التفسير')),
+                    ButtonSegment(
+                      value: _Scope.ayahs,
+                      label: Text('في الآيات'),
+                    ),
+                    ButtonSegment(
+                      value: _Scope.tafsir,
+                      label: Text('في التفسير'),
+                    ),
                   ],
                   selected: {_scope},
                   onSelectionChanged: (s) => setState(() => _scope = s.first),
@@ -212,8 +218,7 @@ class _SearchResults extends StatelessWidget {
       return const EmptyState(
         icon: AppSvgIcons.search,
         title: 'لا توجد نتائج',
-        message:
-            'جرّب كلمة أخرى، أو ابحث في التفسير.',
+        message: 'جرّب كلمة أخرى، أو ابحث في التفسير.',
       );
     }
     final p = context.palette;
@@ -264,11 +269,17 @@ class _TafsirResults extends StatelessWidget {
   Widget build(BuildContext context) {
     return book.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (_, _) => const EmptyState(icon: AppSvgIcons.info, title: 'تعذّر تحميل التفسير'),
+      error: (_, _) => const EmptyState(
+        icon: AppSvgIcons.info,
+        title: 'تعذّر تحميل التفسير',
+      ),
       data: (b) {
         final hits = b.search(query);
         if (hits.isEmpty) {
-          return const EmptyState(icon: AppSvgIcons.search, title: 'لا توجد نتائج في التفسير');
+          return const EmptyState(
+            icon: AppSvgIcons.search,
+            title: 'لا توجد نتائج في التفسير',
+          );
         }
         return ListView.separated(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
@@ -278,9 +289,16 @@ class _TafsirResults extends StatelessWidget {
             final h = hits[i];
             return Card(
               child: ListTile(
-                onTap: () => context.push(AppRoutes.reader(h.surah, ayah: h.ayah)),
-                title: Text(h.text, maxLines: 4, overflow: TextOverflow.ellipsis),
-                subtitle: Text('سورة ${surahByNumber(h.surah).name} • الآية ${digits(h.ayah)}'),
+                onTap: () =>
+                    context.push(AppRoutes.reader(h.surah, ayah: h.ayah)),
+                title: Text(
+                  h.text,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(
+                  'سورة ${surahByNumber(h.surah).name} • الآية ${digits(h.ayah)}',
+                ),
               ),
             );
           },

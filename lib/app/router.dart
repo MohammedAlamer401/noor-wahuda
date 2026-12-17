@@ -6,6 +6,7 @@ import '../features/about/presentation/about_screen.dart';
 import '../features/adhkar/presentation/adhkar_category_screen.dart';
 import '../features/hifz/presentation/hifz_screen.dart';
 import '../features/prayer/presentation/prayer_screen.dart';
+import '../features/reminders/presentation/reminders_screen.dart';
 import '../features/adhkar/presentation/adhkar_screen.dart';
 import '../features/audio/presentation/audio_screen.dart';
 import '../features/bookmarks/presentation/bookmarks_screen.dart';
@@ -33,6 +34,7 @@ abstract final class AppRoutes {
   static const settings = '/more/settings';
   static const hifz = '/more/hifz';
   static const prayer = '/more/prayer';
+  static const reminders = '/more/reminders';
   static const about = '/more/about';
 
   static String adhkarCategory(int id) => '/adhkar/category/$id';
@@ -124,6 +126,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   fullScreen('khatma', KhatmaScreen.new),
                   fullScreen('hifz', HifzScreen.new),
                   fullScreen('prayer', PrayerScreen.new),
+                  fullScreen('reminders', RemindersScreen.new),
                   fullScreen('settings', SettingsScreen.new),
                   fullScreen('about', AboutScreen.new),
                 ],

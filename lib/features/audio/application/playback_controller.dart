@@ -49,7 +49,8 @@ class PlaybackState {
   );
 }
 
-const _offlineMessage = 'تعذّر التشغيل — تحقق من اتصالك بالإنترنت وحاول مرة أخرى';
+const _offlineMessage =
+    'تعذّر التشغيل — تحقق من اتصالك بالإنترنت وحاول مرة أخرى';
 
 /// يشغّل السورة كاملةً من ملف واحد متصل (بلا فواصل بين الآيات)، ويحسب الآية الجارية من موضع التشغيل
 /// بتوقيت مضمَّن في التطبيق. ملف واحد يعني أيضًا أن التشغيل يستمر في الخلفية وعلى شاشة القفل.
@@ -99,7 +100,8 @@ class PlaybackController extends Notifier<PlaybackState> {
       ..add(
         player.playerStateStream.listen((s) {
           if (!state.active) return;
-          final busy = s.processingState == ProcessingState.loading ||
+          final busy =
+              s.processingState == ProcessingState.loading ||
               s.processingState == ProcessingState.buffering;
           final done = s.processingState == ProcessingState.completed;
           state = state.copyWith(
@@ -135,14 +137,23 @@ class PlaybackController extends Notifier<PlaybackState> {
 
   void _fail(Object e, StackTrace st) {
     debugPrint('playback error: $e\n$st');
-    state = state.copyWith(playing: false, loading: false, error: _offlineMessage);
+    state = state.copyWith(
+      playing: false,
+      loading: false,
+      error: _offlineMessage,
+    );
   }
 
   /// يشغّل [surah] متصلةً، ابتداءً من الآية [from].
   Future<void> play(int surah, {int from = 1}) async {
     final reciterId = ref.read(settingsProvider).reciterId;
     final gen = ++_gen;
-    state = PlaybackState(active: true, surah: surah, ayah: from, loading: true);
+    state = PlaybackState(
+      active: true,
+      surah: surah,
+      ayah: from,
+      loading: true,
+    );
     try {
       final timings = await ref.read(reciterTimingsProvider(reciterId).future);
       if (gen != _gen) return;
