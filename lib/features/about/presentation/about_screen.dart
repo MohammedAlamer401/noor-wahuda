@@ -38,7 +38,7 @@ const _sources = [
   ),
   _Source(
     'التلاوة الصوتية',
-    'ملفات السور الكاملة من quranicaudio.com (بثّ مباشر ويحتاج إنترنت)، وتوقيت الآيات من Quran.com.',
+    'ملفات السور الكاملة من quranicaudio.com (بثّ مباشر ويحتاج إنترنت)، وتوقيت الآيات من Quran.com وmp3quran.net.',
     'https://quranicaudio.com',
   ),
   _Source(

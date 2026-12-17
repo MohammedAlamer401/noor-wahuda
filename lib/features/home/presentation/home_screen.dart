@@ -9,12 +9,11 @@ import '../../../app/theme/app_text_styles.dart';
 import '../../../core/formatting/date_formatter.dart';
 import '../../../core/formatting/digits.dart';
 import '../../../core/widgets/app_svg_icon.dart';
-import '../../audio/data/reciters.dart';
 import '../../khatma/application/khatma_controller.dart';
 import '../../khatma/domain/khatma_plan.dart';
 import '../../quran/application/last_read_controller.dart';
 import '../../quran/domain/surah_meta.dart';
-import '../../settings/data/settings_repository.dart';
+import '../../audio/application/reciter_library.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -25,9 +24,7 @@ class HomeScreen extends ConsumerWidget {
     final now = DateTime.now();
     final last = ref.watch(lastReadProvider);
     final plan = ref.watch(khatmaProvider);
-    final reciter = reciterById(
-      ref.watch(settingsProvider.select((s) => s.reciterId)),
-    );
+    final reciter = ref.watch(currentReciterProvider);
     final surah = surahByNumber(last.surah);
 
     return ListView(

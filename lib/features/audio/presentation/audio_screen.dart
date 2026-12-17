@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
@@ -10,7 +13,7 @@ import '../../../core/widgets/screen_header.dart';
 import '../../quran/domain/surah_meta.dart';
 import '../../settings/data/settings_repository.dart';
 import '../application/playback_controller.dart';
-import '../data/reciters.dart';
+import '../application/reciter_library.dart';
 
 /// الاستماع: اختيار القارئ وتشغيل أي سورة (بثّ مباشر ويحتاج إنترنت).
 class AudioScreen extends ConsumerStatefulWidget {
@@ -25,6 +28,7 @@ class _AudioScreenState extends ConsumerState<AudioScreen> {
 
   void _pickReciter() => showModalBottomSheet<void>(
     context: context,
+    isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => const _ReciterSheet(),
   );
@@ -32,9 +36,7 @@ class _AudioScreenState extends ConsumerState<AudioScreen> {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final reciter = reciterById(
-      ref.watch(settingsProvider.select((s) => s.reciterId)),
-    );
+    final reciter = ref.watch(currentReciterProvider);
     final playing = ref.watch(playbackProvider);
     final q = normalizeArabic(_query);
     final list = [
@@ -128,30 +130,202 @@ class _ReciterSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(settingsProvider.select((s) => s.reciterId));
+    final all = ref.watch(allRecitersProvider);
     return SafeArea(
-      child: SingleChildScrollView(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * .75,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: Text('اختر القارئ', style: context.text.screenTitle),
-            ),
-            for (final r in kReciters)
-              ListTile(
-                onTap: () {
-                  ref.read(settingsProvider.notifier).setReciter(r.id);
-                  Navigator.of(context).pop();
-                },
-                leading: Icon(
-                  r.id == selected
-                      ? Icons.radio_button_checked_rounded
-                      : Icons.radio_button_off_rounded,
-                  color: context.palette.primary,
-                ),
-                title: Text(r.name),
-                subtitle: Text(r.style),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text('اختر القارئ', style: context.text.screenTitle),
+                  ),
+                  FilledButton.tonalIcon(
+                    // الثيم يجعل الأزرار بعرض كامل؛ داخل Row نحتاج عرضًا طبيعيًا.
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                    ),
+                    onPressed: () => showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      showDragHandle: true,
+                      builder: (_) => const _AddReciterSheet(),
+                    ),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('إضافة قارئ'),
+                  ),
+                ],
               ),
+            ),
+            Expanded(
+              child: ListView(
+                children: [
+                  for (final r in all)
+                    ListTile(
+                      onTap: () {
+                        ref.read(settingsProvider.notifier).setReciter(r.id);
+                        Navigator.of(context).pop();
+                      },
+                      leading: Icon(
+                        r.id == selected
+                            ? Icons.radio_button_checked_rounded
+                            : Icons.radio_button_off_rounded,
+                        color: context.palette.primary,
+                      ),
+                      title: Text(r.name),
+                      subtitle: Text(
+                        r.isCustom ? '${r.style} • أضفته أنت' : r.style,
+                      ),
+                      trailing: r.isCustom
+                          ? IconButton(
+                              tooltip: 'حذف من قائمتي',
+                              icon: const Icon(Icons.delete_outline_rounded),
+                              onPressed: () => ref
+                                  .read(customRecitersProvider.notifier)
+                                  .remove(r.id),
+                            )
+                          : null,
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// قائمة قرّاء mp3quran.net (حفص عن عاصم، مصحف كامل) للبحث والإضافة.
+final _remoteRecitersProvider = FutureProvider.autoDispose<List<RemoteReciter>>(
+  (ref) async {
+    final res = await http
+        .get(Uri.parse('https://mp3quran.net/api/v3/ayat_timing/reads'))
+        .timeout(const Duration(seconds: 20));
+    if (res.statusCode != 200) throw StateError('reads ${res.statusCode}');
+    final out = <RemoteReciter>[];
+    for (final e in jsonDecode(res.body) as List<dynamic>) {
+      final m = e as Map<String, dynamic>;
+      final rewaya = (m['rewaya'] as String?) ?? '';
+      // رواية حفص وحدها: ترقيم الآيات في الروايات الأخرى يختلف عن مصحف التطبيق.
+      if (!rewaya.contains('حفص') || m['soar_count'] != 114) continue;
+      out.add(
+        RemoteReciter(
+          m['id'] as int,
+          (m['name'] as String).trim(),
+          rewaya,
+          m['folder_url'] as String,
+        ),
+      );
+    }
+    return out;
+  },
+);
+
+class _AddReciterSheet extends ConsumerStatefulWidget {
+  const _AddReciterSheet();
+
+  @override
+  ConsumerState<_AddReciterSheet> createState() => _AddReciterSheetState();
+}
+
+class _AddReciterSheetState extends ConsumerState<_AddReciterSheet> {
+  String _q = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final remote = ref.watch(_remoteRecitersProvider);
+    final mine = ref.watch(allRecitersProvider);
+    final q = normalizeArabic(_q);
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * .8,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('إضافة قارئ', style: context.text.screenTitle),
+                  Text(
+                    'مئات القرّاء من mp3quran.net — يحتاج إنترنت',
+                    style: context.text.caption,
+                  ),
+                  const SizedBox(height: 8),
+                  SearchBar(
+                    hintText: 'ابحث باسم القارئ',
+                    onChanged: (v) => setState(() => _q = v),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: remote.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (_, _) => Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text(
+                          'تعذّر تحميل قائمة القرّاء — تحقق من الإنترنت.',
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton(
+                          onPressed: () =>
+                              ref.invalidate(_remoteRecitersProvider),
+                          child: const Text('إعادة المحاولة'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                data: (list) {
+                  final shown = [
+                    for (final r in list)
+                      if (q.isEmpty || normalizeArabic(r.name).contains(q)) r,
+                  ];
+                  if (shown.isEmpty) {
+                    return const Center(child: Text('لا نتائج'));
+                  }
+                  return ListView.builder(
+                    itemCount: shown.length,
+                    itemBuilder: (_, i) {
+                      final r = shown[i];
+                      final has = mine.any((x) => x.id == 'mq${r.read}');
+                      return ListTile(
+                        title: Text(r.name),
+                        subtitle: Text('${r.rewaya} • تسجيل ${r.variant}'),
+                        trailing: has
+                            ? Icon(
+                                Icons.check_circle_rounded,
+                                color: context.palette.primary,
+                              )
+                            : const Icon(Icons.add_circle_outline_rounded),
+                        onTap: has
+                            ? null
+                            : () async {
+                                final nav = Navigator.of(context);
+                                final reciter = r.toReciter();
+                                await ref
+                                    .read(customRecitersProvider.notifier)
+                                    .add(reciter);
+                                await ref
+                                    .read(settingsProvider.notifier)
+                                    .setReciter(reciter.id);
+                                nav.pop();
+                              },
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
           ],
         ),
       ),

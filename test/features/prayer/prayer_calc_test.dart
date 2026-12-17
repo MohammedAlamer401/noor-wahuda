@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noor_wahuda/features/prayer/domain/prayer_calc.dart';
 
 void main() {
+  libyaTests();
   test('Makkah mid-summer times are in the expected windows (UTC+3)', () {
     final d = calculate(
       cityById('makkah'),
@@ -37,5 +38,21 @@ void main() {
   test('qibla direction', () {
     expect(qiblaDegrees(cityById('cairo')), inInclusiveRange(133, 138));
     expect(qiblaDegrees(cityById('khartoum')), inInclusiveRange(45, 52));
+  });
+}
+
+void libyaTests() {
+  group('Libya and location helpers', () {
+    test('nearest city for Tripoli and Benghazi coordinates', () {
+      expect(nearestCity(32.89, 13.18).id, 'tripoli');
+      expect(nearestCity(32.12, 20.07).id, 'benghazi');
+      expect(approxKm(32.89, 13.18, 32.8872, 13.1913), lessThan(5));
+    });
+
+    test('time zone guess defaults', () {
+      expect(cityIdFromTimeZone('Africa/Tripoli'), 'tripoli');
+      expect(cityIdFromTimeZone('Mars/Base'), isNull);
+      expect(cityIdFromTimeZone(null), isNull);
+    });
   });
 }

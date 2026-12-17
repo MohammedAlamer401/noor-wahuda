@@ -1,17 +1,52 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class Reciter {
-  const Reciter(this.id, this.name, this.style);
+  const Reciter(this.id, this.name, this.style, {this.readId, this.folderUrl});
 
   final String id;
   final String name;
   final String style;
 
+  /// قارئ أضافه المستخدم من mp3quran.net: رقم القراءة ومجلد ملفات السور.
+  /// القرّاء المضمَّنون لا يحملونهما ويكون توقيتهم في ملف داخل التطبيق.
+  final int? readId;
+  final String? folderUrl;
+
+  bool get isCustom => readId != null;
+
   /// توقيت الآيات لهذا القارئ (مولَّد بـ tool/build_audio_timings.py).
   String get timingsAsset => 'assets/data/audio/$id.json';
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'style': style,
+    'read': readId,
+    'folder': folderUrl,
+  };
+
+  static Reciter? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final id = j['id'],
+        name = j['name'],
+        read = j['read'],
+        folder = j['folder'];
+    if (id is! String || name is! String || read is! int || folder is! String) {
+      return null;
+    }
+    if (!folder.startsWith('https://')) return null;
+    return Reciter(
+      id,
+      name,
+      (j['style'] as String?) ?? 'مرتّل',
+      readId: read,
+      folderUrl: folder,
+    );
+  }
 }
 
 /// القرّاء المتاحون؛ كلهم برواية حفص عن عاصم. التلاوة ملف واحد لكل سورة
@@ -24,6 +59,7 @@ const List<Reciter> kReciters = [
   Reciter('sudais', 'الشيخ عبد الرحمن السديس', 'مرتّل'),
   Reciter('shuraym', 'الشيخ سعود الشريم', 'مرتّل'),
   Reciter('shatri', 'الشيخ أبو بكر الشاطري', 'مرتّل'),
+  Reciter('maher', 'الشيخ ماهر المعيقلي', 'مرتّل'),
 ];
 
 Reciter reciterById(String id) =>
@@ -82,6 +118,34 @@ class ReciterTimings {
         .replaceFirst('{n}', '$n');
     return SurahAudio(url, all.sublist(0, all.length - 1), all.last);
   }
+}
+
+/// تلاوة سورة لقارئ أضافه المستخدم: التوقيت من واجهة mp3quran.net عند الطلب.
+Future<SurahAudio> fetchMp3QuranAudio(
+  http.Client client,
+  Reciter r,
+  int surah,
+) async {
+  final res = await client
+      .get(
+        Uri.parse(
+          'https://mp3quran.net/api/v3/ayat_timing?surah=$surah&read=${r.readId}',
+        ),
+      )
+      .timeout(const Duration(seconds: 20));
+  if (res.statusCode != 200) throw StateError('timing ${res.statusCode}');
+  final rows = [
+    for (final e in jsonDecode(res.body) as List<dynamic>)
+      if ((e as Map<String, dynamic>)['ayah'] as int >= 1) e,
+  ]..sort((a, b) => (a['ayah'] as int).compareTo(b['ayah'] as int));
+  if (rows.isEmpty) throw StateError('no timings');
+  final starts = [for (final e in rows) e['start_time'] as int];
+  starts[0] = 0;
+  return SurahAudio(
+    '${r.folderUrl}${surah.toString().padLeft(3, '0')}.mp3',
+    starts,
+    rows.last['end_time'] as int,
+  );
 }
 
 final reciterTimingsProvider = FutureProvider.family<ReciterTimings, String>((

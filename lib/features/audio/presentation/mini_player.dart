@@ -5,9 +5,8 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/formatting/digits.dart';
 import '../../quran/domain/surah_meta.dart';
-import '../../settings/data/settings_repository.dart';
 import '../application/playback_controller.dart';
-import '../data/reciters.dart';
+import '../application/reciter_library.dart';
 
 /// شريط تشغيل مصغّر يظهر أثناء التلاوة (في الصدفة وفي شاشة القراءة).
 class MiniPlayer extends ConsumerWidget {
@@ -19,9 +18,7 @@ class MiniPlayer extends ConsumerWidget {
     if (!s.active) return const SizedBox.shrink();
     final p = context.palette;
     final ctrl = ref.read(playbackProvider.notifier);
-    final reciter = reciterById(
-      ref.watch(settingsProvider.select((x) => x.reciterId)),
-    );
+    final reciter = ref.watch(currentReciterProvider);
 
     return Material(
       color: p.primarySoft,

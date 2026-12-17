@@ -69,3 +69,30 @@ for key, rid in RECITERS.items():
     template = base + sorted(cands)[0] + '.mp3'
     (OUT / f'{key}.json').write_text(json.dumps({'url': template, 'surahs': surahs}, separators=(',', ':')), encoding='utf-8')
     print(key, rid, template, 'OK', sum(len(v) - 1 for v in surahs.values()), 'آية')
+
+# قرّاء من mp3quran.net (توقيت ayat_timing): مفتاح القارئ -> (رقم القراءة، مجلد الملفات)
+MP3QURAN = {'maher': (102, 'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/')}
+
+
+def mq_fetch(read, ch):
+    rows = get(f'https://mp3quran.net/api/v3/ayat_timing?surah={ch}&read={read}')
+    rows = [r for r in rows if r['ayah'] >= 1]
+    rows.sort(key=lambda r: r['ayah'])
+    return ch, [r['ayah'] for r in rows], [r['start_time'] for r in rows], rows[-1]['end_time']
+
+
+for key, (read, folder) in MP3QURAN.items():
+    with cf.ThreadPoolExecutor(8) as ex:
+        results = list(ex.map(lambda c: mq_fetch(read, c), range(1, 115)))
+    surahs = {}
+    for ch, ayahs, starts, end in results:
+        if ayahs != list(range(1, len(ayahs) + 1)):
+            sys.exit(f'{key}: ترقيم الآيات غير متصل في {ch}')
+        if counts and counts.get(ch) not in (None, len(ayahs)):
+            sys.exit(f'{key}: عدد آيات السورة {ch} = {len(ayahs)} لا يطابق {counts[ch]}')
+        if starts != sorted(starts):
+            sys.exit(f'{key}: توقيت غير مرتّب في {ch}')
+        starts[0] = 0  # الآية الأولى تشمل البسملة/الاستعاذة قبلها
+        surahs[str(ch)] = starts + [end]
+    (OUT / f'{key}.json').write_text(json.dumps({'url': folder + '{nnn}.mp3', 'surahs': surahs}, separators=(',', ':')), encoding='utf-8')
+    print(key, read, folder, 'OK', sum(len(v) - 1 for v in surahs.values()), 'آية')

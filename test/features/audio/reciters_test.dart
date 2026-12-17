@@ -7,7 +7,7 @@ import 'package:noor_wahuda/features/quran/domain/surah_meta.dart';
 void main() {
   test('reciter ids are unique and unknown id falls back', () {
     expect(kReciters.map((r) => r.id).toSet().length, kReciters.length);
-    expect(reciterById('maher').id, kReciters.first.id);
+    expect(reciterById('nobody').id, kReciters.first.id);
   });
 
   test('every reciter has timings for all 114 surahs matching ayah counts', () {
@@ -21,7 +21,14 @@ void main() {
           reason: '${r.id} surah $s',
         );
         expect(a.starts.first, 0);
-        expect(a.url, startsWith('https://download.quranicaudio.com/'));
+        expect(
+          a.url,
+          matches(
+            RegExp(
+              r'^https://(download\.quranicaudio\.com|cdn\.mp3quran\.net)/',
+            ),
+          ),
+        );
         expect(a.url, endsWith('.mp3'));
         expect(a.url, isNot(contains('{')));
       }

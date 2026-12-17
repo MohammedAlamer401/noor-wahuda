@@ -2,6 +2,8 @@
 /// مدينة يختارها المستخدم، بمكتبة adhan (حسابات فلكية).
 library;
 
+import 'dart:math';
+
 import 'package:adhan/adhan.dart';
 
 class City {
@@ -157,6 +159,102 @@ const List<City> kCities = [
     CalculationMethod.muslim_world_league,
   ),
   City(
+    'benghazi',
+    'بنغازي',
+    'ليبيا',
+    32.1167,
+    20.0667,
+    CalculationMethod.muslim_world_league,
+  ),
+  City(
+    'misrata',
+    'مصراتة',
+    'ليبيا',
+    32.3754,
+    15.0925,
+    CalculationMethod.muslim_world_league,
+  ),
+  City(
+    'zawiya',
+    'الزاوية',
+    'ليبيا',
+    32.7571,
+    12.7276,
+    CalculationMethod.muslim_world_league,
+  ),
+  City(
+    'zliten',
+    'زليتن',
+    'ليبيا',
+    32.4674,
+    14.5687,
+    CalculationMethod.muslim_world_league,
+  ),
+  City(
+    'khoms',
+    'الخمس',
+    'ليبيا',
+    32.6486,
+    14.2619,
+    CalculationMethod.muslim_world_league,
+  ),
+  City(
+    'sirte',
+    'سرت',
+    'ليبيا',
+    31.2089,
+    16.5887,
+    CalculationMethod.muslim_world_league,
+  ),
+  City(
+    'ajdabiya',
+    'أجدابيا',
+    'ليبيا',
+    30.7554,
+    20.2263,
+    CalculationMethod.muslim_world_league,
+  ),
+  City(
+    'bayda',
+    'البيضاء',
+    'ليبيا',
+    32.7627,
+    21.7551,
+    CalculationMethod.muslim_world_league,
+  ),
+  City(
+    'derna',
+    'درنة',
+    'ليبيا',
+    32.767,
+    22.6367,
+    CalculationMethod.muslim_world_league,
+  ),
+  City(
+    'tobruk',
+    'طبرق',
+    'ليبيا',
+    32.0836,
+    23.9764,
+    CalculationMethod.muslim_world_league,
+  ),
+  City(
+    'sabha',
+    'سبها',
+    'ليبيا',
+    27.0377,
+    14.4283,
+    CalculationMethod.muslim_world_league,
+  ),
+  City(
+    'gharyan',
+    'غريان',
+    'ليبيا',
+    32.1722,
+    13.0203,
+    CalculationMethod.muslim_world_league,
+  ),
+  City(
     'tunis',
     'تونس',
     'تونس',
@@ -197,6 +295,50 @@ const List<City> kCities = [
     CalculationMethod.muslim_world_league,
   ),
 ];
+
+/// المدينة المعروفة الأقرب إلى الإحداثيات.
+City nearestCity(double lat, double lng) {
+  City best = kCities.first;
+  var bestD = double.infinity;
+  for (final c in kCities) {
+    final dLat = c.lat - lat, dLng = (c.lng - lng) * 0.85;
+    final d = dLat * dLat + dLng * dLng;
+    if (d < bestD) {
+      bestD = d;
+      best = c;
+    }
+  }
+  return best;
+}
+
+/// بُعد تقريبي بالكيلومتر بين نقطتين (كافٍ لاختيار «أقرب مدينة»).
+double approxKm(double lat1, double lng1, double lat2, double lng2) {
+  final dLat = (lat1 - lat2) * 111.0;
+  final dLng = (lng1 - lng2) * 111.0 * 0.85;
+  return sqrt(dLat * dLat + dLng * dLng);
+}
+
+/// تخمين المدينة من المنطقة الزمنية للجهاز (بلا إذن موقع)؛ null إن لم تُعرف.
+String? cityIdFromTimeZone(String? tz) => const {
+  'Africa/Tripoli': 'tripoli',
+  'Africa/Khartoum': 'khartoum',
+  'Africa/Cairo': 'cairo',
+  'Asia/Riyadh': 'riyadh',
+  'Asia/Dubai': 'dubai',
+  'Asia/Qatar': 'doha',
+  'Asia/Kuwait': 'kuwait',
+  'Asia/Muscat': 'muscat',
+  'Asia/Aden': 'sanaa',
+  'Asia/Amman': 'amman',
+  'Asia/Beirut': 'beirut',
+  'Asia/Damascus': 'damascus',
+  'Asia/Baghdad': 'baghdad',
+  'Africa/Tunis': 'tunis',
+  'Africa/Algiers': 'algiers',
+  'Africa/Casablanca': 'rabat',
+  'Europe/Istanbul': 'istanbul',
+  'Europe/London': 'london',
+}[tz];
 
 City cityById(String id) =>
     kCities.firstWhere((c) => c.id == id, orElse: () => kCities.first);

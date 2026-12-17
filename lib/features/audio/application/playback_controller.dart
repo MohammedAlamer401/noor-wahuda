@@ -5,8 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 
 import '../../settings/data/settings_repository.dart';
+import 'package:http/http.dart' as http;
+
 import '../data/media_session.dart';
 import '../data/reciters.dart';
+import 'reciter_library.dart';
 import '../../quran/domain/surah_meta.dart';
 
 @immutable
@@ -58,6 +61,7 @@ class PlaybackController extends Notifier<PlaybackState> {
   AudioPlayer? _player;
   final List<StreamSubscription<Object?>> _subs = [];
   SurahAudio? _audio;
+  final _http = http.Client();
 
   /// رقم آخر طلب تشغيل؛ تُهمَل أخطاء الطلبات القديمة التي قاطعها طلب أحدث.
   int _gen = 0;
@@ -73,7 +77,8 @@ class PlaybackController extends Notifier<PlaybackState> {
     });
     // تجهيز توقيت القارئ مسبقًا ليبدأ التشغيل فور اللمسة (iOS يشترط ذلك).
     ref.listen(settingsProvider.select((s) => s.reciterId), (prev, next) {
-      ref.read(reciterTimingsProvider(next));
+      final r = ref.read(currentReciterProvider);
+      if (!r.isCustom) ref.read(reciterTimingsProvider(r.id));
       if (prev != null && prev != next && state.active) {
         play(state.surah, from: state.ayah);
       }
@@ -128,7 +133,7 @@ class PlaybackController extends Notifier<PlaybackState> {
   }
 
   void _publishMeta() {
-    final reciter = reciterById(ref.read(settingsProvider).reciterId);
+    final reciter = ref.read(currentReciterProvider);
     MediaSessionBridge.setMetadata(
       title: 'سورة ${surahByNumber(state.surah).name} — الآية ${state.ayah}',
       artist: reciter.name,
@@ -146,7 +151,7 @@ class PlaybackController extends Notifier<PlaybackState> {
 
   /// يشغّل [surah] متصلةً، ابتداءً من الآية [from].
   Future<void> play(int surah, {int from = 1}) async {
-    final reciterId = ref.read(settingsProvider).reciterId;
+    final reciter = ref.read(currentReciterProvider);
     final gen = ++_gen;
     state = PlaybackState(
       active: true,
@@ -155,9 +160,16 @@ class PlaybackController extends Notifier<PlaybackState> {
       loading: true,
     );
     try {
-      final timings = await ref.read(reciterTimingsProvider(reciterId).future);
+      final SurahAudio loaded;
+      if (reciter.isCustom) {
+        loaded = await fetchMp3QuranAudio(_http, reciter, surah);
+      } else {
+        loaded = (await ref.read(
+          reciterTimingsProvider(reciter.id).future,
+        )).surah(surah);
+      }
       if (gen != _gen) return;
-      final audio = _audio = timings.surah(surah);
+      final audio = _audio = loaded;
       final ayah = from.clamp(1, audio.ayahCount);
       state = state.copyWith(ayah: ayah);
       _publishMeta();

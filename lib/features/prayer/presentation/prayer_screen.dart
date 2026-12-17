@@ -130,9 +130,36 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
             child: Column(
               children: [
                 ListTile(
+                  leading: const Icon(Icons.my_location_rounded),
+                  title: const Text('تحديد موقعي تلقائيًا'),
+                  subtitle: const Text(
+                    'يستعمل موقع جهازك مرة واحدة ويحفظه عليه فقط',
+                  ),
+                  onTap: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final result = await ref
+                        .read(prayerPrefsProvider.notifier)
+                        .useCurrentLocation();
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          result == LocateResult.ok
+                              ? 'تم تحديد موقعك'
+                              : 'تعذّر تحديد الموقع — اسمح للتطبيق بالموقع من إعدادات الجهاز أو اختر مدينتك يدويًا.',
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: const Icon(Icons.location_city_rounded),
                   title: const Text('المدينة'),
-                  subtitle: Text('${city.name} — ${city.country}'),
+                  subtitle: Text(
+                    city.id == kGpsCityId
+                        ? '${city.name} — ${city.country} (تلقائي)'
+                        : '${city.name} — ${city.country}',
+                  ),
                   trailing: const Icon(Icons.expand_more_rounded),
                   onTap: () => _pickCity(context),
                 ),
@@ -159,7 +186,7 @@ class _PrayerScreenState extends ConsumerState<PrayerScreen> {
           ),
           const SizedBox(height: 12),
           Text(
-            'تُحسب الأوقات على جهازك دون إنترنت ودون إذن الموقع، وتُعرض بتوقيت جهازك، فتأكد أن مدينتك صحيحة. الحساب فلكي ويختلف قليلًا عن التقاويم المحلية، فاحتط بدقيقة أو دقيقتين.',
+            'تُحسب الأوقات على جهازك دون إنترنت، وتُعرض بتوقيت جهازك؛ اختر مدينتك أو اضغط «تحديد موقعي تلقائيًا». الطريقة الافتراضية لليبيا «رابطة العالم الإسلامي»؛ غيّرها من «طريقة الحساب» لتطابق تقويم مسجدك. الحساب فلكي ويختلف قليلًا عن التقاويم المحلية، فاحتط بدقيقة أو دقيقتين.',
             style: context.text.caption,
           ),
         ],
