@@ -56,6 +56,9 @@ class PlaybackController extends Notifier<PlaybackState> {
   final List<StreamSubscription<Object?>> _subs = [];
   int _from = 1;
 
+  /// رقم آخر طلب تشغيل؛ تُهمَل أخطاء الطلبات القديمة التي قاطعها طلب أحدث.
+  int _gen = 0;
+
   @override
   PlaybackState build() {
     ref.onDispose(() {
@@ -99,12 +102,23 @@ class PlaybackController extends Notifier<PlaybackState> {
       ..add(
         player.playbackEventStream.listen(
           (_) {},
-          onError: (Object _, StackTrace _) {
-            state = state.copyWith(playing: false, loading: false, error: _offlineMessage);
-          },
+          onError: (Object e, StackTrace st) => _fail(e, st),
         ),
       );
     return player;
+  }
+
+  void _fail(Object e, StackTrace st) {
+    debugPrint('playback error: $e\n$st');
+    state = state.copyWith(playing: false, loading: false, error: _offlineMessage);
+  }
+
+  Future<void> _start(AudioPlayer player, int gen) async {
+    try {
+      await player.play();
+    } catch (e, st) {
+      if (gen == _gen) _fail(e, st);
+    }
   }
 
   /// يشغّل [surah] من الآية [from] إلى آخر السورة.
@@ -112,6 +126,7 @@ class PlaybackController extends Notifier<PlaybackState> {
     final count = surahByNumber(surah).ayahCount;
     from = from.clamp(1, count);
     final reciter = reciterById(ref.read(settingsProvider).reciterId);
+    final gen = ++_gen;
     _from = from;
     state = PlaybackState(active: true, surah: surah, ayah: from, loading: true);
     try {
@@ -119,13 +134,10 @@ class PlaybackController extends Notifier<PlaybackState> {
       await player.setAudioSources([
         for (var a = from; a <= count; a++) AudioSource.uri(Uri.parse(reciter.ayahUrl(surah, a))),
       ], preload: false);
-      unawaited(
-        player.play().catchError((Object _) {
-          state = state.copyWith(playing: false, loading: false, error: _offlineMessage);
-        }),
-      );
-    } catch (_) {
-      state = state.copyWith(playing: false, loading: false, error: _offlineMessage);
+      if (gen != _gen) return;
+      unawaited(_start(player, gen));
+    } catch (e, st) {
+      if (gen == _gen) _fail(e, st);
     }
   }
 

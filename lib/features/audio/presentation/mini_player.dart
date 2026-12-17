@@ -41,7 +41,7 @@ class MiniPlayer extends ConsumerWidget {
                   ),
                   Text(
                     s.error ?? reciter.name,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: context.text.caption.copyWith(color: s.error == null ? null : p.error),
                   ),
