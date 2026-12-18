@@ -16,7 +16,7 @@ class MoreScreen extends StatelessWidget {
         Card(
           child: ListTile(
             onTap: () => context.push(route),
-            leading: AppSvgIcon(icon, size: 30),
+            leading: AppIconBadge(icon),
             title: Text(title),
             subtitle: Text(subtitle),
             trailing: const Icon(Icons.chevron_left_rounded),

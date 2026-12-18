@@ -8,6 +8,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,6 +19,13 @@ class Ayah {
   final int surah;
   final int number;
   final String text;
+}
+
+Map<int, List<String>> _parseSurahs(String raw) {
+  final json = jsonDecode(raw) as Map<String, dynamic>;
+  return (json['surahs'] as Map<String, dynamic>).map(
+    (k, v) => MapEntry(int.parse(k), List<String>.from(v as List)),
+  );
 }
 
 class QuranRepository {
@@ -32,10 +40,8 @@ class QuranRepository {
   static Future<QuranRepository> load() async {
     try {
       final raw = await rootBundle.loadString('assets/data/quran.json');
-      final json = jsonDecode(raw) as Map<String, dynamic>;
-      final surahs = (json['surahs'] as Map<String, dynamic>).map(
-        (k, v) => MapEntry(int.parse(k), List<String>.from(v as List)),
-      );
+      // فكّ JSON (1.3MB) في isolate منفصل كي لا يتجمّد خيط الواجهة عند الإقلاع.
+      final surahs = await compute(_parseSurahs, raw);
       return QuranRepository._(surahs, true);
     } catch (_) {
       return QuranRepository._(_sample, false);

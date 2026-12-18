@@ -3,6 +3,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -48,12 +49,17 @@ class TafsirBook {
   final Map<int, List<String>> _surahs;
   List<(int, int, String)>? _normalized;
 
-  static TafsirBook parse(String raw) {
+  static TafsirBook parse(String raw) => TafsirBook(_parseSurahs(raw));
+
+  /// نفس [parse] لكن في isolate منفصل (ملفات التفسير 2–2.5MB).
+  static Future<TafsirBook> parseAsync(String raw) async =>
+      TafsirBook(await compute(_parseSurahs, raw));
+
+  static Map<int, List<String>> _parseSurahs(String raw) {
     final json = jsonDecode(raw) as Map<String, dynamic>;
-    final surahs = (json['surahs'] as Map<String, dynamic>).map(
+    return (json['surahs'] as Map<String, dynamic>).map(
       (k, v) => MapEntry(int.parse(k), List<String>.from(v as List)),
     );
-    return TafsirBook(surahs);
   }
 
   String? text(int surah, int ayah) {
@@ -88,5 +94,5 @@ final tafsirBookProvider = FutureProvider.family<TafsirBook, String>((
   id,
 ) async {
   final raw = await rootBundle.loadString('assets/data/tafsir_$id.json');
-  return TafsirBook.parse(raw);
+  return TafsirBook.parseAsync(raw);
 });

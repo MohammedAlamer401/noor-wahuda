@@ -14,7 +14,7 @@ class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
   /// مدة شريط التحميل، ثم 250ms قبل الانتقال.
-  static const duration = Duration(milliseconds: 2600);
+  static const duration = Duration(milliseconds: 1500);
   static const handoff = Duration(milliseconds: 250);
 
   @override

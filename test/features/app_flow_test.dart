@@ -118,8 +118,16 @@ void main() {
       expect(find.text('قريبًا'), findsNothing);
       await t.tap(find.text('عرض التفسير'));
       await t.pump();
-      // تحميل ملف التفسير I/O حقيقي خارج الساعة الوهمية.
-      await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+      // تحميل ملف التفسير وفكّه في isolate حقيقيان خارج الساعة الوهمية: ننتظر حتى يظهر.
+      for (var i = 0;
+          i < 60 &&
+              find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
+          i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 250)),
+        );
+        await t.pump();
+      }
       await t.pumpAndSettle();
       expect(find.textContaining('التفسير الميسر'), findsWidgets);
       await t.tapAt(const Offset(10, 10)); // يغلق القائمة
