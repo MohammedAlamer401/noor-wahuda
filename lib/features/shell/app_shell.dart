@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/widgets/app_svg_icon.dart';
+import '../../core/widgets/settings_kit.dart';
 import '../../core/widgets/theme_color_sync.dart';
 import '../audio/presentation/mini_player.dart';
 
@@ -51,7 +52,7 @@ class AppShell extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const MiniPlayer(),
-            NavigationBar(
+            GlassNavBar(
               selectedIndex: navigationShell.currentIndex,
               destinations: destinations,
               onDestinationSelected: (index) => navigationShell.goBranch(
