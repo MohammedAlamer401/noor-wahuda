@@ -129,7 +129,7 @@ class HomeScreen extends ConsumerWidget {
                       onPressed: () => context.push(
                         AppRoutes.reader(last.surah, ayah: last.ayah),
                       ),
-                      icon: const Icon(Icons.menu_book_rounded, size: 20),
+                      icon: const AppSvgIcon.themed(AppSvgIcons.quran, size: 20),
                       label: const Text('متابعة القراءة'),
                     ),
                   ),
@@ -141,7 +141,7 @@ class HomeScreen extends ConsumerWidget {
                         foregroundColor: Colors.white,
                       ),
                       onPressed: () => context.go(AppRoutes.audio),
-                      icon: const Icon(Icons.headphones_rounded, size: 20),
+                      icon: const AppSvgIcon.themed(AppSvgIcons.audio, size: 20),
                       label: const Text('استمع الآن'),
                     ),
                   ),
@@ -159,7 +159,7 @@ class HomeScreen extends ConsumerWidget {
             child: plan == null
                 ? Row(
                     children: [
-                      const AppSvgIcon(AppSvgIcons.flag, size: 30),
+                      const AppIconBadge(AppSvgIcons.flag, size: 40),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
@@ -182,7 +182,7 @@ class HomeScreen extends ConsumerWidget {
         Card(
           child: ListTile(
             onTap: () => context.go(AppRoutes.audio),
-            leading: const AppSvgIcon(AppSvgIcons.audio, size: 30),
+            leading: const AppIconBadge(AppSvgIcons.audio, size: 40),
             title: Text(reciter.name),
             subtitle: Text(reciter.style),
             trailing: const Icon(Icons.chevron_left_rounded),
@@ -195,21 +195,25 @@ class HomeScreen extends ConsumerWidget {
           children: [
             _Shortcut(
               AppSvgIcons.quran,
+              AppBadgeColors.green,
               'القرآن',
               () => context.go(AppRoutes.quran),
             ),
             _Shortcut(
               AppSvgIcons.search,
+              AppBadgeColors.blue,
               'البحث',
               () => context.go(AppRoutes.quran),
             ),
             _Shortcut(
               AppSvgIcons.adhkar,
+              AppBadgeColors.purple,
               'الأذكار',
               () => context.go(AppRoutes.adhkar),
             ),
             _Shortcut(
               AppSvgIcons.flag,
+              AppBadgeColors.orange,
               'الختمة',
               () => context.push(AppRoutes.khatma),
             ),
@@ -288,15 +292,15 @@ class _WirdSummary extends StatelessWidget {
 }
 
 class _Shortcut extends StatelessWidget {
-  const _Shortcut(this.icon, this.label, this.onTap);
+  const _Shortcut(this.icon, this.color, this.label, this.onTap);
 
   final String icon;
+  final Color color;
   final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final p = context.palette;
     return Expanded(
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
@@ -305,16 +309,7 @@ class _Shortcut extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Column(
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: p.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: p.border),
-                ),
-                child: Center(child: AppSvgIcon(icon, size: 26)),
-              ),
+              AppIconBadge(icon, size: 54, color: color),
               const SizedBox(height: 6),
               Text(label, style: context.text.label),
             ],
