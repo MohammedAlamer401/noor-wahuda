@@ -84,6 +84,7 @@ void main() {
     await TestApp.toHome(t);
     await t.tap(find.text('المزيد').last);
     await t.pumpAndSettle();
+    await t.scrollUntilVisible(find.text('الإعدادات'), 200);
     await t.tap(find.text('الإعدادات'));
     await t.pumpAndSettle();
     await t.tap(find.text('داكن'));
