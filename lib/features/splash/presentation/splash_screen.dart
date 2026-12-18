@@ -64,7 +64,11 @@ class _SplashScreenState extends State<SplashScreen>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset('assets/images/splash-bg.jpg', fit: BoxFit.cover),
+              Image.asset(
+                'assets/images/splash-bg.jpg',
+                fit: BoxFit.cover,
+                filterQuality: FilterQuality.high,
+              ),
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
