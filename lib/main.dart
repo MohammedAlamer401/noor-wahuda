@@ -27,6 +27,18 @@ class _Bootstrap extends StatefulWidget {
 class _BootstrapState extends State<_Bootstrap> {
   late final Future<(SharedPreferences, QuranRepository)> _ready = _init();
 
+  @override
+  void initState() {
+    super.initState();
+    // خلفية شاشة الإقلاع تُفكّ ترميزها بالتوازي مع تحميل المصحف، فتكون جاهزة
+    // عند ظهور الشاشة بدل أن «تقفز» في آخرها.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        precacheImage(const AssetImage('assets/images/splash-bg.jpg'), context);
+      }
+    });
+  }
+
   Future<(SharedPreferences, QuranRepository)> _init() async {
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     return (SharedPreferences.getInstance(), QuranRepository.load()).wait;

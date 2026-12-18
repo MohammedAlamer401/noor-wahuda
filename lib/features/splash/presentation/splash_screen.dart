@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -64,10 +66,32 @@ class _SplashScreenState extends State<SplashScreen>
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(
-                'assets/images/splash-bg.jpg',
-                fit: BoxFit.cover,
-                filterQuality: FilterQuality.high,
+              // الصورة الأصلية منخفضة الدقة (456px)؛ التمويه الناعم يجعلها خلفية جوّية
+              // متعمَّدة بدل صورة مُشوَّهة، والتكبير 1.12 يُخفي حوافها المستديرة.
+              // تظهر بتلاشٍ حتى لا «تقفز» فجأة بعد فك ترميزها.
+              ClipRect(
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(
+                    sigmaX: 7,
+                    sigmaY: 7,
+                    tileMode: TileMode.clamp,
+                  ),
+                  child: Transform.scale(
+                    scale: 1.12,
+                    child: Image.asset(
+                      'assets/images/splash-bg.jpg',
+                      fit: BoxFit.cover,
+                      filterQuality: FilterQuality.high,
+                      frameBuilder: (context, child, frame, sync) =>
+                          AnimatedOpacity(
+                            opacity: frame == null && !sync ? 0 : 1,
+                            duration: const Duration(milliseconds: 600),
+                            curve: Curves.easeOut,
+                            child: child,
+                          ),
+                    ),
+                  ),
+                ),
               ),
               DecoratedBox(
                 decoration: BoxDecoration(
@@ -75,12 +99,12 @@ class _SplashScreenState extends State<SplashScreen>
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
+                      BrandColors.night.withValues(alpha: .45),
+                      BrandColors.night.withValues(alpha: .15),
                       BrandColors.night.withValues(alpha: .25),
-                      Colors.transparent,
-                      Colors.transparent,
-                      BrandColors.night.withValues(alpha: .6),
+                      BrandColors.night.withValues(alpha: .75),
                     ],
-                    stops: const [0, .25, .7, 1],
+                    stops: const [0, .3, .65, 1],
                   ),
                 ),
               ),
