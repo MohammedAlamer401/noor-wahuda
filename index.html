@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/noor-wahuda/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <script>window.setAppChrome=function(h){var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',h);document.documentElement.style.background=h;if(document.body)document.body.style.background=h;};</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="نور وهدى — القرآن الكريم يعمل بدون إنترنت وبدون تسجيل دخول">
+  <!-- لون شريط الحالة؛ يغيّره التطبيق وقت التشغيل ليطابق الشاشة (الإقلاع ليلي) -->
+  <meta name="theme-color" content="#0A1A2A">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="نور وهدى">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>نور وهدى — القرآن الكريم</title>
+  <link rel="manifest" href="manifest.json">
+  <script>
+    // في iPhone (التطبيق المثبّت على الشاشة الرئيسية) سحب الحافة يرجع في سجل المتصفح ويعرض
+    // لقطة شاشة التحميل خلف التطبيق. لا نضيف سجلًا جديدًا عند التنقل، فيبقى الرجوع داخل Flutter فقط.
+    (function () {
+      var ua = navigator.userAgent || '';
+      var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (!ios || !window.history || !history.replaceState) return;
+      history.pushState = function (state, title, url) { history.replaceState(state, title, url); };
+    })();
+  </script>
+  <style>
+    /* لا وميض أبيض قبل ظهور الإقلاع */
+    html, body { margin: 0; height: 100%; background: #0A1A2A; }
+    /* شاشة إقلاع فورية بالـHTML حتى يرسم Flutter أول إطار (بدل شاشة فارغة) */
+    #boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .3s;z-index:9}
+    #boot img{width:104px;height:104px;border-radius:0}
+    #boot .bar{width:120px;height:4px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden}
+    #boot .bar i{display:block;width:40%;height:100%;border-radius:4px;background:#4FD8A8;animation:boot 1.1s ease-in-out infinite}
+    @keyframes boot{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+  </style>
+</head>
+<body>
+  <div id="boot" aria-hidden="true"><img src="icons/logo-emblem.png" alt=""><div class="bar"><i></i></div></div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var b = document.getElementById('boot'); if (!b) return;
+      b.style.opacity = '0'; setTimeout(function () { b.remove(); }, 300);
+    });
+  </script>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script>
+    // إبقاء الشاشة مضيئة أثناء القراءة: Screen Wake Lock حيث يعمل، وإلا فيديو صامت متكرر (أسلوب NoSleep) كبديل في iPhone.
+    (function () {
+      var want = false, lock = null, video = null;
+      var SRC = 'data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAANlbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAo90cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAEAAAABAAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAABAAAABAAAAAAIHbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABsm1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAAXJzdGJsAAAAwnN0c2QAAAAAAAAAAQAAALJhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAEAAQABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAOGF2Y0MBZAAK/+EAGmdkAAqscgREJsBEAAADAAQAAAMAEDxIlhGAAQAHaOhDg5LIsP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAAL8AAAC/AAAAAYc3R0cwAAAAAAAAABAAAABAAAIAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAAChjdHRzAAAAAAAAAAMAAAABAABAAAAAAAEAAIAAAAAAAgAAIAAAAAAcc3RzYwAAAAAAAAABAAAAAQAAAAQAAAABAAAAJHN0c3oAAAAAAAAAAAAAAAQAAALUAAAADgAAAA0AAAANAAAAFHN0Y28AAAAAAAAAAQAAA5UAAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAADBG1kYXQAAAKvBgX//6vcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MSByZWY9MTYgZGVibG9jaz0xOjA6MCBhbmFseXNlPTB4MzoweDEzMyBtZT11bWggc3VibWU9MTAgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0yNCBjaHJvbWFfbWU9MSB0cmVsbGlzPTIgOHg4ZGN0PTEgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0yIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9OCBiX3B5cmFtaWQ9MiBiX2FkYXB0PTIgYl9iaWFzPTAgZGlyZWN0PTMgd2VpZ2h0Yj0xIG9wZW5fZ29wPTAgd2VpZ2h0cD0yIGtleWludD0yNTAga2V5aW50X21pbj0yIHNjZW5lY3V0PTQwIGludHJhX3JlZnJlc2g9MCByY19sb29rYWhlYWQ9NjAgcmM9Y3JmIG1idHJlZT0xIGNyZj00MC4wIHFjb21wPTAuNjAgcXBtaW49MCBxcG1heD02OSBxcHN0ZXA9NCBpcF9yYXRpbz0xLjQwIGFxPTE6MS4wMACAAAAAHWWIgQACv/7x3PApmuW9kx2SENXc85X0qjYTXZ0HAAAACkGaCG2IJf8AMiAAAAAJQZ4QJxBP/yghAAAACQGeGE1IJf8sIA==';
+      function viaApi() {
+        if (!('wakeLock' in navigator) || lock || document.visibilityState !== 'visible') return Promise.resolve(!!lock);
+        return navigator.wakeLock.request('screen').then(function (l) {
+          lock = l;
+          l.addEventListener('release', function () { if (lock === l) lock = null; });
+          return true;
+        }, function () { return false; });
+      }
+      function viaVideo() {
+        if (!video) {
+          video = document.createElement('video');
+          video.setAttribute('playsinline', ''); video.setAttribute('muted', ''); video.setAttribute('loop', '');
+          video.setAttribute('title', 'keep-awake');
+          video.muted = true; video.loop = true;
+          video.style.cssText = 'position:fixed;width:1px;height:1px;opacity:.01;pointer-events:none;left:0;top:0;z-index:-1';
+          video.src = SRC;
+          document.body.appendChild(video);
+        }
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+      function acquire() {
+        if (!want) return;
+        viaApi().then(function (ok) { if (!ok && want) viaVideo(); });
+      }
+      function release() {
+        if (lock) { try { lock.release(); } catch (e) {} lock = null; }
+        if (video) { try { video.pause(); } catch (e) {} }
+      }
+      window.setKeepAwake = function (on) { want = !!on; if (want) acquire(); else release(); };
+      // عند العودة للتطبيق يفلت النظام القفل تلقائيًا، فنعيد طلبه. وأول لمسة تُجيز تشغيل الفيديو إن رُفض.
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') acquire(); });
+      ['touchend', 'click'].forEach(function (ev) {
+        document.addEventListener(ev, function () { if (want && !lock && (!video || video.paused)) acquire(); }, { passive: true });
+      });
+    })();
+  </script>
+  <script src="push.js"></script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
