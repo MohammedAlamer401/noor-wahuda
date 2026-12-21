@@ -88,3 +88,44 @@ AyahRef? nextAyah(int surah, int ayah) {
   if (surah < 114) return AyahRef(surah + 1, 1);
   return null;
 }
+
+/// رقم ربع الحزب (1..240) الذي تقع فيه الآية.
+int quarterOf(int surah, int ayah) {
+  final key = surah * 1000 + ayah;
+  var lo = 0, hi = kQuarterStarts.length - 1;
+  while (lo < hi) {
+    final mid = (lo + hi + 1) >> 1;
+    if (kQuarterStarts[mid] <= key) {
+      lo = mid;
+    } else {
+      hi = mid - 1;
+    }
+  }
+  return lo + 1;
+}
+
+/// رقم الحزب (1..60) الذي فيه الآية.
+int hizbOf(int surah, int ayah) => (quarterOf(surah, ayah) - 1) ~/ 4 + 1;
+
+/// تسمية بداية ربع الحزب عند هذه الآية، أو null إن لم تكن بداية ربع.
+/// الربع الأول من كل حزب يحمل «الحزب ن»، وبقيتها: ربع، نصف، ثلاثة أرباع.
+String? quarterMarkAt(int surah, int ayah) {
+  final key = surah * 1000 + ayah;
+  final q = _quarterIndexByKey[key];
+  if (q == null) return null;
+  return switch (q % 4) {
+    0 => 'الحزب ${(q ~/ 4) + 1}',
+    1 => 'ربع الحزب',
+    2 => 'نصف الحزب',
+    _ => 'ثلاثة أرباع الحزب',
+  };
+}
+
+/// مفتاح بداية الربع (سورة×1000+آية) ← رقمه المبدوء من 0.
+final Map<int, int> _quarterIndexByKey = {
+  for (var i = 0; i < kQuarterStarts.length; i++) kQuarterStarts[i]: i,
+};
+
+/// هل هذه الآية بداية حزب؟ (الربع الأول من الحزب)
+bool isHizbStart(int surah, int ayah) =>
+    _quarterIndexByKey[surah * 1000 + ayah]?.remainder(4) == 0;

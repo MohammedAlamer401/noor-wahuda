@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_text_styles.dart';
 import '../../../core/formatting/digits.dart';
+import '../../../core/screen/keep_awake_stub.dart'
+    if (dart.library.js_interop) '../../../core/screen/keep_awake_web.dart';
 import '../../../core/widgets/app_svg_icon.dart';
 import '../../audio/application/playback_controller.dart';
 import '../../audio/presentation/mini_player.dart';
@@ -45,6 +47,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   @override
   void initState() {
     super.initState();
+    // أثناء القراءة لا تنطفئ الشاشة من تلقاء نفسها حتى لو لم يلمسها القارئ.
+    setKeepAwake(true);
     if (widget.initialAyah > 1) _selected = _surah * 1000 + widget.initialAyah;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -55,6 +59,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
   @override
   void dispose() {
+    setKeepAwake(false);
     _controller.dispose();
     super.dispose();
   }
@@ -133,7 +138,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           child: Padding(
             padding: const EdgeInsets.only(bottom: 6),
             child: Text(
-              'الجزء ${digits(juzOfPage(_page))} • صفحة ${digits(_page)} من ${digits(kTotalPages)}',
+              'الجزء ${digits(juzOfPage(_page))} • الحزب ${digits(hizbOf(first.surah, first.ayah))} • صفحة ${digits(_page)} من ${digits(kTotalPages)}',
               style: context.text.caption,
             ),
           ),

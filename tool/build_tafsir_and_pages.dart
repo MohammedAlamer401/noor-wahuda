@@ -62,14 +62,25 @@ void main() {
       ];
   final pages = read('page');
   final juz = read('juz');
+  final quarters = read('quarter');
   if (pages.length != 604) _fail('عدد الصفحات ${pages.length}');
   if (juz.length != 30) _fail('عدد الأجزاء ${juz.length}');
+  if (quarters.length != 240) _fail('عدد أرباع الأحزاب ${quarters.length}');
 
   int key((int, int) p) => p.$1 * 1000 + p.$2;
   for (var i = 1; i < pages.length; i++) {
     if (key(pages[i]) <= key(pages[i - 1])) _fail('الصفحات غير متزايدة عند ${i + 1}');
   }
   if (key(pages.first) != 1001) _fail('الصفحة 1 لا تبدأ بالفاتحة');
+
+  for (var i = 1; i < quarters.length; i++) {
+    if (key(quarters[i]) <= key(quarters[i - 1])) _fail('أرباع الأحزاب غير متزايدة عند ${i + 1}');
+  }
+  if (key(quarters.first) != 1001) _fail('الربع 1 لا يبدأ بالفاتحة');
+  // بداية كل جزء = بداية حزب (الربع 1 و9 و17 ...).
+  for (var i = 0; i < 30; i++) {
+    if (key(quarters[i * 8]) != key(juz[i])) _fail('بداية الجزء ${i + 1} لا تطابق ربع الحزب ${i * 8 + 1}');
+  }
 
   // مقارنة مستقلة مع بيانات التطبيق: بداية الأجزاء وصفحة بداية كل سورة.
   for (var i = 0; i < 30; i++) {
@@ -94,6 +105,14 @@ void main() {
     ..writeln('const List<int> kPageStarts = [');
   for (var i = 0; i < pages.length; i += 10) {
     b.writeln('  ${pages.skip(i).take(10).map(key).join(', ')},');
+  }
+  b.writeln('];');
+  b
+    ..writeln()
+    ..writeln('// بداية كل ربع حزب (240 ربعًا): الربع الأول من كل حزب = بداية الحزب، ثم الربع، النصف، ثلاثة الأرباع.')
+    ..writeln('const List<int> kQuarterStarts = [');
+  for (var i = 0; i < quarters.length; i += 10) {
+    b.writeln('  ${quarters.skip(i).take(10).map(key).join(', ')},');
   }
   b.writeln('];');
   File('lib/features/quran/domain/mushaf_pages.g.dart').writeAsStringSync(b.toString());
