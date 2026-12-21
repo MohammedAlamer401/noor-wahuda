@@ -9,6 +9,7 @@ import '../../domain/mushaf_pages.dart';
 
 /// فقرة آيات متصلة (نص مصحف) تُفتح فيها قائمة الآية بالنقر، وتُعلَّم الآية المحدَّدة
 /// والآيات ذات العلامات المرجعية. تملك مُستمعات النقر وتتخلص منها.
+/// وعلى يمين الفقرة (هامش المصحف) تظهر علامات «حزب» و«ثمن» وأخواتها عند سطر الآية التي تبدأ بها.
 class AyahTextBlock extends StatefulWidget {
   const AyahTextBlock({
     super.key,
@@ -37,6 +38,10 @@ class AyahTextBlock extends StatefulWidget {
   State<AyahTextBlock> createState() => _AyahTextBlockState();
 }
 
+/// عرض عمود علامات الهامش وقطر الميدالية.
+const double _kMarginWidth = 40;
+const double _kMedal = 36;
+
 class _AyahTextBlockState extends State<AyahTextBlock> {
   final List<TapGestureRecognizer> _taps = [];
 
@@ -58,21 +63,13 @@ class _AyahTextBlockState extends State<AyahTextBlock> {
     _disposeTaps();
     final p = context.palette;
     final spans = <InlineSpan>[];
+    // موضع أول حرف من كل آية لها علامة هامش داخل النص الكامل.
+    final markOffsets = <(int, MushafMark)>[];
+    var offset = 0;
     for (final a in widget.ayahs) {
       final key = a.surah * 1000 + a.number;
-      final mark = quarterMarkAt(a.surah, a.number);
-      if (mark != null) {
-        spans.add(
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: _QuarterMark(
-              label: mark,
-              hizb: isHizbStart(a.surah, a.number),
-            ),
-          ),
-        );
-        spans.add(const TextSpan(text: ' '));
-      }
+      final mark = markAt(a.surah, a.number);
+      if (mark != null) markOffsets.add((offset, mark));
       final tap = TapGestureRecognizer()..onTap = () => widget.onAyahTap(a);
       _taps.add(tap);
       final highlighted = key == widget.playing
@@ -80,59 +77,136 @@ class _AyahTextBlockState extends State<AyahTextBlock> {
           : key == widget.selected
           ? p.accentSoft
           : null;
+      final body = '${a.text} ';
       spans.add(
         TextSpan(
-          text: '${a.text} ',
+          text: body,
           recognizer: tap,
           style: highlighted == null
               ? null
               : TextStyle(backgroundColor: highlighted),
         ),
       );
+      offset += body.length;
       final marked = widget.bookmarked.contains(key);
+      final number = '﴿${arabicIndic(a.number)}﴾${marked ? ' ✦' : ''} ';
       spans.add(
         TextSpan(
-          text: '﴿${arabicIndic(a.number)}﴾${marked ? ' ✦' : ''} ',
+          text: number,
           style: TextStyle(
             color: marked ? p.accent : p.primary,
             fontSize: widget.fontSize * .8,
           ),
         ),
       );
+      offset += number.length;
     }
-    return Text.rich(
-      TextSpan(children: spans),
-      textAlign: TextAlign.justify,
-      style: context.text.quran(widget.fontSize),
+    final root = TextSpan(children: spans);
+    final style = context.text.quran(widget.fontSize);
+    final text = Text.rich(root, textAlign: TextAlign.justify, style: style);
+    if (markOffsets.isEmpty) {
+      return Padding(
+        padding: const EdgeInsetsDirectional.only(start: _kMarginWidth),
+        child: text,
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth - _kMarginWidth;
+        final painter = TextPainter(
+          text: TextSpan(
+            style: DefaultTextStyle.of(context).style.merge(style),
+            children: spans,
+          ),
+          textDirection: Directionality.of(context),
+          textAlign: TextAlign.justify,
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: width);
+        final medals = <Widget>[];
+        for (final (at, mark) in markOffsets) {
+          final pos = TextPosition(offset: at);
+          final top = painter.getOffsetForCaret(pos, Rect.zero).dy;
+          final line = painter.getFullHeightForCaret(pos, Rect.zero);
+          medals.add(
+            PositionedDirectional(
+              start: 0,
+              top: top + line / 2 - _kMedal / 2,
+              child: _MarginMedal(mark: mark),
+            ),
+          );
+        }
+        painter.dispose();
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: _kMarginWidth),
+              child: text,
+            ),
+            ...medals,
+          ],
+        );
+      },
     );
   }
 }
 
-/// علامة بداية حزب أو ربع حزب في الهامش المضمَّن، كما في المصحف المطبوع:
-/// بداية الحزب بلون الذهب المملوء، وبقية الأرباع بحدّ فقط.
-class _QuarterMark extends StatelessWidget {
-  const _QuarterMark({required this.label, required this.hizb});
+/// ميدالية الهامش كما في المصحف المطبوع: إطار ذهبي مزدوج وكلمة العلامة داخله.
+class _MarginMedal extends StatelessWidget {
+  const _MarginMedal({required this.mark});
 
-  final String label;
-  final bool hizb;
+  final MushafMark mark;
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    final (word, sub) = switch (mark.kind) {
+      MarkKind.hizb => ('حزب', digits(mark.hizb ?? '')),
+      MarkKind.rub => ('ربع', ''),
+      MarkKind.nisf => ('نصف', ''),
+      MarkKind.thalatha => ('٣/٤', ''),
+      MarkKind.thumn => ('ثمن', ''),
+    };
+    final big = mark.kind == MarkKind.hizb;
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 2),
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+      width: _kMedal,
+      height: _kMedal,
       decoration: BoxDecoration(
-        color: hizb ? p.accentSoft : null,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: p.accent, width: hizb ? 1.4 : 1),
+        shape: BoxShape.circle,
+        color: big ? p.accentSoft : null,
+        border: Border.all(color: p.accent, width: big ? 2 : 1.2),
       ),
-      child: Text(
-        '۞ $label',
-        style: AppTextStyles.style(
-          12,
-          hizb ? FontWeight.w800 : FontWeight.w600,
-          color: p.accent,
+      child: Container(
+        margin: const EdgeInsets.all(2.5),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: p.accent.withValues(alpha: .6), width: .8),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                word,
+                style: AppTextStyles.style(
+                  word.length > 3 ? 10 : 11,
+                  FontWeight.w800,
+                  color: p.accent,
+                ).copyWith(height: 1.1),
+              ),
+              if (sub.isNotEmpty)
+                Text(
+                  sub,
+                  style: AppTextStyles.style(
+                    9,
+                    FontWeight.w700,
+                    color: p.accent,
+                  ).copyWith(height: 1),
+                ),
+            ],
+          ),
         ),
       ),
     );

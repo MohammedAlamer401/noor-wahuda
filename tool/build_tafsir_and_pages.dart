@@ -49,6 +49,44 @@ void _writeTafsir(String id, String name, String author, String src, Map<int, Li
   File('assets/data/tafsir_$id.json').writeAsStringSync(const JsonEncoder.withIndent(null).convert(json));
 }
 
+/// عدد حروف الآية (الحروف الأصلية فقط دون التشكيل والعلامات الصغيرة).
+int _letters(String t) => t.runes.where((r) => (r >= 0x0621 && r <= 0x064A) || r == 0x0671).length;
+
+/// ثمن كل ربع حزب = أول آية يقترب عندها تراكم الحروف من نصف الربع.
+/// تقريب محسوب لا بيانات مطبوعة؛ يُرجع مفاتيح (سورة×1000+آية) للأرباع التي فيها أكثر من آية.
+List<int> _thumnStarts(List<int> quarterKeys) {
+  final json = jsonDecode(File('assets/data/quran.json').readAsStringSync()) as Map<String, dynamic>;
+  final surahs = (json['surahs'] as Map<String, dynamic>).map((k, v) => MapEntry(int.parse(k), List<String>.from(v as List)));
+  final ayahs = <(int, int, int)>[]; // (مفتاح، حروف)
+  for (var s = 1; s <= 114; s++) {
+    final list = surahs[s]!;
+    for (var a = 1; a <= list.length; a++) {
+      ayahs.add((s * 1000 + a, _letters(list[a - 1]), 0));
+    }
+  }
+  final out = <int>[];
+  for (var q = 0; q < quarterKeys.length; q++) {
+    final from = quarterKeys[q];
+    final to = q + 1 < quarterKeys.length ? quarterKeys[q + 1] : 1 << 30;
+    final inQ = ayahs.where((e) => e.$1 >= from && e.$1 < to).toList();
+    if (inQ.length < 2) continue;
+    final total = inQ.fold<int>(0, (t, e) => t + e.$2);
+    var cum = 0, best = -1, bestDiff = 1 << 30;
+    for (var i = 0; i < inQ.length; i++) {
+      if (i > 0) {
+        final diff = (cum * 2 - total).abs();
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          best = inQ[i].$1;
+        }
+      }
+      cum += inQ[i].$2;
+    }
+    out.add(best);
+  }
+  return out;
+}
+
 void main() {
   _writeTafsir('muyassar', 'التفسير الميسر', 'مجمع الملك فهد لطباعة المصحف الشريف', 'ar.muyassar (Updated 2011-01-07)',
       _readTafsir('tool/data/tanzil-ar.muyassar.txt'));
@@ -113,6 +151,15 @@ void main() {
     ..writeln('const List<int> kQuarterStarts = [');
   for (var i = 0; i < quarters.length; i += 10) {
     b.writeln('  ${quarters.skip(i).take(10).map(key).join(', ')},');
+  }
+  b.writeln('];');
+  final thumns = _thumnStarts([for (final q in quarters) key(q)]);
+  b
+    ..writeln()
+    ..writeln('// ثمن الربع: تقريب محسوب بنصف حروف كل ربع (ليس من بيانات مصحف مطبوع)، لأرباع فيها أكثر من آية.')
+    ..writeln('const List<int> kThumnStarts = [');
+  for (var i = 0; i < thumns.length; i += 10) {
+    b.writeln('  ${thumns.skip(i).take(10).join(', ')},');
   }
   b.writeln('];');
   File('lib/features/quran/domain/mushaf_pages.g.dart').writeAsStringSync(b.toString());

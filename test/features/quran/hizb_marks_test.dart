@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noor_wahuda/features/quran/domain/mushaf_pages.dart';
+import 'package:noor_wahuda/features/quran/domain/mushaf_pages.g.dart';
 import 'package:noor_wahuda/features/quran/domain/surah_meta.dart';
 
 void main() {
@@ -20,5 +21,19 @@ void main() {
     expect(quarterMarkAt(33, 60), 'نصف الحزب');
     expect(quarterMarkAt(33, 40), isNull);
     expect(hizbOf(33, 40), 43);
+  });
+
+  test('علامات الهامش: حزب وأرباعه وأثمانه، ولا تتكرر على آية واحدة', () {
+    expect(markAt(33, 31)?.kind, MarkKind.hizb);
+    expect(markAt(33, 31)?.hizb, 43);
+    expect(markAt(33, 51)?.kind, MarkKind.rub);
+    expect(markAt(33, 60)?.kind, MarkKind.nisf);
+    expect(markAt(33, 5), isNull);
+    // ثمن واحد داخل كل ربع، ولا يقع على بداية ربع.
+    final thumns = [
+      for (final k in kThumnStarts) markAt(k ~/ 1000, k % 1000)?.kind,
+    ];
+    expect(thumns.length, 240);
+    expect(thumns.every((k) => k == MarkKind.thumn), isTrue);
   });
 }

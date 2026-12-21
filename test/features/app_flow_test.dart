@@ -106,8 +106,7 @@ void main() {
       await t.pumpAndSettle();
 
       final para = find.textContaining('الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ');
-      // الفاتحة تبدأ بحزب جديد فتتصدّر سطرها علامة «الحزب 1»؛ ننقر يسارها لا فوقها.
-      await t.tapAt(t.getTopRight(para) + const Offset(-200, 30));
+      await t.tapAt(t.getTopRight(para) + const Offset(-30, 30));
       await t.pumpAndSettle();
       for (final label in [
         'استماع من هذه الآية',

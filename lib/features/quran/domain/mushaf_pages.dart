@@ -129,3 +129,33 @@ final Map<int, int> _quarterIndexByKey = {
 /// هل هذه الآية بداية حزب؟ (الربع الأول من الحزب)
 bool isHizbStart(int surah, int ayah) =>
     _quarterIndexByKey[surah * 1000 + ayah]?.remainder(4) == 0;
+
+/// علامة هامش المصحف: بداية حزب أو ربع حزب أو ثمنه.
+enum MarkKind { hizb, rub, nisf, thalatha, thumn }
+
+class MushafMark {
+  const MushafMark(this.kind, {this.hizb});
+
+  final MarkKind kind;
+
+  /// رقم الحزب (1..60) لعلامة بداية الحزب فقط.
+  final int? hizb;
+}
+
+final Set<int> _thumnKeys = kThumnStarts.toSet();
+
+/// العلامة التي تبدأ عند هذه الآية، أو null. الأثمان تقريب محسوب (انظر kThumnStarts).
+MushafMark? markAt(int surah, int ayah) {
+  final key = surah * 1000 + ayah;
+  final q = _quarterIndexByKey[key];
+  if (q != null) {
+    return switch (q % 4) {
+      0 => MushafMark(MarkKind.hizb, hizb: q ~/ 4 + 1),
+      1 => const MushafMark(MarkKind.rub),
+      2 => const MushafMark(MarkKind.nisf),
+      _ => const MushafMark(MarkKind.thalatha),
+    };
+  }
+  if (_thumnKeys.contains(key)) return const MushafMark(MarkKind.thumn);
+  return null;
+}
